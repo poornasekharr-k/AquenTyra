@@ -1,7 +1,7 @@
 # See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
 
 # dependencies
-/node_modules
+node_modules/
 /.pnp
 .pnp.*
 .yarn/*
@@ -11,7 +11,28 @@
 !.yarn/versions
 
 # testing
-/coverage
+coverage/
+test-results/
+playwright-report/
+blob-report/
+playwright/.auth/
+.auth/
+storageState*.json
+storage-state*.json
+/tests/tmp/
+/tests/output/
+/tests/artifacts/
+/tmp/
+*.log
+*.tsv
+*.csv
+*.har
+*.trace.zip
+*.dump
+*.sqlite*
+*.db
+/supabase/.temp/
+/supabase/.branches/
 
 # next.js
 /.next/
@@ -19,6 +40,7 @@
 
 # production
 /build
+/dist/
 
 # misc
 .DS_Store
@@ -30,8 +52,23 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
+# Local configuration and credentials. README contains setup placeholders.
 .env*
+*.env
+.npmrc
+.netrc
+.secrets/
+*.key
+*.p12
+*.pfx
+*.jks
+id_rsa*
+id_ed25519*
+credentials*
+passwords*
+secrets.*
+service-account*.json
+serviceAccount*.json
 
 # vercel
 .vercel
