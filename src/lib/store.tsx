@@ -5,6 +5,7 @@ import React, {
   useCallback,
   useContext,
   useEffect,
+  useEffectEvent,
   useMemo,
   useState,
 } from "react";
@@ -824,36 +825,38 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setState(createInitialDemoState());
   }, []);
 
+  // Read current settings without restarting the clock on every workspace edit.
+  const tick = useEffectEvent(() => {
+    const now = new Date();
+    const date = formatDateISO(now);
+    setTodayISO(date);
+    setNowHour(now.getHours());
+    setNowWeekday(now.getDay());
+    const id = state.activeProfileId;
+    if (!allowed(state, "health_data")) return;
+    for (const key of dueRefillSlots(state, now, date)) {
+      if (!claimReminderSlot(key)) continue;
+      toast("Refill reminder", "Review low stock in Medicines.", "info");
+      const sent = sendBrowserNotification("AQUENTYRA", "Check your supplies.", key);
+      logNotificationEvent({profileId:id, category:"refill", title:"Refill reminder",
+        reminderKey:key, body:"Check your supplies.", channel:sent ? "browser" : "in_app", verifiedDelivery:false});
+    }
+    for (const key of dueMedicineSlots(state, now, date)) {
+      if (state.notificationHistory.some(item => item.reminderKey === key) || !claimReminderSlot(key)) continue;
+      toast("Medicine reminder", "Check your schedule.", "info");
+      const sent = sendBrowserNotification("AQUENTYRA", "Check your schedule.", key);
+      if (state.accessibility.voiceReminders && allowed(state, "voice_reminders"))
+        speakReminder("Please check your schedule.", state.language);
+      logNotificationEvent({profileId:id, reminderKey:key, category:"medicine", title:"Medicine reminder",
+        body:"Check your schedule.", channel:sent ? "browser" : "in_app", verifiedDelivery:false});
+    }
+  });
+
   useEffect(() => {
     if (!hydrated || !privatePage || failure) return;
-    function tick() {
-      const now = new Date();
-      const date = formatDateISO(now);
-      setTodayISO(date);
-      setNowHour(now.getHours());
-      setNowWeekday(now.getDay());
-      const id = state.activeProfileId;
-      if (!allowed(state, "health_data")) return;
-      for (const key of dueRefillSlots(state, now, date)) {
-        if (!claimReminderSlot(key)) continue;
-        toast("Refill reminder", "Review low stock in Medicines.", "info");
-        const sent = sendBrowserNotification("AQUENTYRA", "Check your supplies.", key);
-        logNotificationEvent({profileId:id, category:"refill", title:"Refill reminder",
-          reminderKey:key, body:"Check your supplies.", channel:sent ? "browser" : "in_app", verifiedDelivery:false});
-      }
-      for (const key of dueMedicineSlots(state, now, date)) {
-        if (state.notificationHistory.some(item => item.reminderKey === key) || !claimReminderSlot(key)) continue;
-        toast("Medicine reminder", "Check your schedule.", "info");
-        const sent = sendBrowserNotification("AQUENTYRA", "Check your schedule.", key);
-        if (state.accessibility.voiceReminders && allowed(state, "voice_reminders"))
-          speakReminder("Please check your schedule.", state.language);
-        logNotificationEvent({profileId:id, reminderKey:key, category:"medicine", title:"Medicine reminder",
-          body:"Check your schedule.", channel:sent ? "browser" : "in_app", verifiedDelivery:false});
-      }
-    }
-    const timer = setInterval(tick,15000);
+    const timer = setInterval(() => tick(), 15000);
     return () => clearInterval(timer);
-  },[hydrated,privatePage,state,toast,logNotificationEvent,failure]);
+  }, [hydrated, privatePage, failure]);
 
   const value = useMemo<AppContextValue>(
     () => ({

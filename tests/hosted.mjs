@@ -107,7 +107,7 @@ async function test() {
       continue;
     }
     account.body = body;
-    const saved = await data(account.db.from(table).insert({owner_id:profileId,body}).select("revision").single());
+    const saved = await data(account.db.from(table).insert({owner_id:account.id,body}).select("revision").single());
     account.revision = saved.revision;
   }
   phase = "cross-account read and write isolation";

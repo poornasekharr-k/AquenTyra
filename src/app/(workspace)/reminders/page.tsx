@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useSyncExternalStore } from "react";
-import { Bell, Volume2, ShieldAlert, Clock, CheckCircle2 } from "lucide-react";
+import { Bell, Volume2, ShieldAlert, Clock } from "lucide-react";
 import { allowed } from "@/lib/cloud";
 import { useApp } from "@/lib/store";
 import {
@@ -68,10 +68,12 @@ export default function RemindersPage() {
   const history = state.notificationHistory.filter((n) => n.profileId === activeProfile.id);
 
   async function enableBrowserNotifications() {
-    const result = await requestNotificationPermission();
+    const result = await requestNotificationPermission().catch(() => getNotificationPermissionState());
     setPermState(result);
     if (result === "granted") {
       toast("Browser notifications enabled", "You can send a real test notification below.");
+    } else if (result === "default") {
+      toast("Permission not granted", "Choose Enable Permissions to try again.", "info");
     } else if (result === "denied") {
       toast(
         "Notifications blocked",
@@ -95,14 +97,14 @@ export default function RemindersPage() {
       title: t.reminderMessages.waterTitle,
       body: ok
         ? "Sent to this browser."
-        : "Browser notification permission not granted — logged in-app only.",
+        : "Browser notification unavailable. Logged in-app only.",
       channel: ok ? "browser" : "in_app",
       verifiedDelivery: false,
     });
     if (ok) {
       toast("Browser notification sent", "Check your system notification area.");
     } else {
-      toast("Permission required first", "Click Enable Browser Notifications above.", "warning");
+      toast("Notification unavailable", "Check browser support and site permissions.", "warning");
     }
   }
 
@@ -119,9 +121,9 @@ export default function RemindersPage() {
         title: "Voice reminder preview",
         body: message,
         channel: "voice",
-        verifiedDelivery: true,
+        verifiedDelivery: false,
       });
-      toast("Speaking reminder", "Privacy-safe phrasing used by default.");
+      toast("Voice preview requested", "Check your device volume.");
     } else {
       toast("Voice unavailable", "This device does not support spoken reminders.", "warning");
     }
@@ -134,7 +136,7 @@ export default function RemindersPage() {
           Smart Reminders &amp; Notifications
         </h1>
         <p className="text-sm text-[var(--aq-muted)] mt-1">
-          Flexible, quiet-hours-aware alerts for {activeProfile.fullName} ({settings.timezone}).
+          Flexible, quiet-hours-aware alerts for {activeProfile.fullName} (device time).
         </p>
       </div>
 
@@ -142,7 +144,7 @@ export default function RemindersPage() {
       <div className="rounded-2xl border border-amber-300 dark:border-amber-800 bg-amber-50/75 dark:bg-amber-950/35 p-4 text-xs text-amber-950 dark:text-amber-100 flex items-start gap-2.5">
         <ShieldAlert className="h-4 w-4 shrink-0 mt-0.5 text-amber-700" />
         <span>
-          <strong>Important limitation:</strong> Browser notifications and Web Speech voice reminders depend on browser permissions, battery-saver settings, internet state, and whether the app is open. AQUENTYRA is <strong>not</strong> a guaranteed medical alarm system.
+          <strong>Important limitation:</strong> Keep AQUENTYRA open with the right profile active. Only medicine and refill alerts run automatically. Other categories save preferences only. Closing the app stops alerts. Background tabs, battery saving and browser permissions can delay or prevent alerts. Voice alerts apply to medicine only. Do not rely on this app as a medical alarm.
         </span>
       </div>
 
@@ -297,7 +299,7 @@ export default function RemindersPage() {
       <Card>
         <CardHeader>
           <CardTitle>Notification History</CardTitle>
-          <CardDescription>Verified delivery status shown honestly per channel.</CardDescription>
+          <CardDescription>This log records attempts. It cannot confirm that you saw or heard an alert.</CardDescription>
         </CardHeader>
         {history.length === 0 ? (
           <p className="text-sm text-[var(--aq-muted)]">No notifications recorded yet for this profile.</p>
@@ -309,13 +311,7 @@ export default function RemindersPage() {
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="font-semibold text-[var(--aq-navy)]">{n.title}</span>
                     <Badge variant="slate" className="capitalize">{n.channel.replace("_", " ")}</Badge>
-                    {n.verifiedDelivery ? (
-                      <Badge variant="teal">
-                        <CheckCircle2 className="h-3 w-3" /> Verified
-                      </Badge>
-                    ) : (
-                      <Badge variant="amber">Not dispatched</Badge>
-                    )}
+                    <Badge variant="amber">{n.channel === "in_app" ? "In-app only" : "Delivery unconfirmed"}</Badge>
                   </div>
                   <p className="text-xs text-[var(--aq-muted)] mt-0.5">{n.body}</p>
                 </div>

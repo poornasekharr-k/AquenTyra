@@ -45,6 +45,8 @@ try {
         console.log("Weekly and monthly CSV passed",width);
       }
       if(route==="reminders"){
+        await p.getByText(/Closing the app stops alerts.*Background tabs/).waitFor();
+        await p.getByText(/Only medicine and refill alerts run automatically/).waitFor();
         await context.grantPermissions(["notifications"],{origin});
         await button("Enable Permissions").click();
         await p.getByText(/Status: granted/i).waitFor();
