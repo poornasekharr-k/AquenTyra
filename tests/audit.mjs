@@ -1,4 +1,6 @@
-﻿import {createRequire} from "node:module";
+﻿import assert from "node:assert/strict";
+import sharp from "sharp";
+import {createRequire} from "node:module";
 import {parseEnv} from "node:util";
 import {readFileSync} from "node:fs";
 
@@ -11,9 +13,25 @@ const browser=await chromium.launch({channel:"chrome",headless:true});
 const origin="http://localhost:3000";
 let step="login";
 try {
-  const page=await browser.newPage({baseURL:origin,serviceWorkers:"block"});
+  const page=await browser.newPage({baseURL:origin});
   page.setDefaultTimeout(16000);
   page.on("pageerror",()=>{console.log("runtime error",step);process.exitCode=1});
+  // Only record the request category and cache mode, never headers or credentials.
+  const observed = new Set();
+  let cacheViolation=false;
+  await page.exposeFunction("reportCacheMode",(category,mode)=>{
+    observed.add(category);
+    if(mode!=="no-store")cacheViolation=true;
+  });
+  await page.addInitScript(()=>{
+    const original=window.fetch;
+    window.fetch=(input,init)=>{
+      const path=new URL(input instanceof Request?input.url:input,location.href).pathname;
+      const category=path.match(/^\/(auth|rest|storage)\/v1\//)?.[1];
+      if(category)void window.reportCacheMode(category,init?.cache??input.cache);
+      return original(input,init);
+    };
+  });
   const body=syntheticWorkspace("sample","layout");
   body.profiles[0].fullName="Mira";
   Object.assign(body.profiles[0].dashboardCards,{weeklyChart:true,reminders:true,achievements:true});
@@ -29,9 +47,17 @@ try {
     const headers={"Access-Control-Allow-Origin":origin,"Access-Control-Allow-Headers":"*","Access-Control-Allow-Methods":"GET,POST,PATCH,OPTIONS"};
     if(r.request().method()==="OPTIONS")return r.fulfill({status:204,headers});
     const workspace=r.request().url().includes("wellness_workspaces");
+    if(workspace && r.request().method()==="GET"){
+      const owner=new URL(r.request().url()).searchParams.get("owner_id")?.slice(3);
+      body.waterLogs[0].photos=[{id:"sample",storagePath:owner+"/sample/synthetic.jpg"}];
+    }
     return r.fulfill({headers,json:workspace?(r.request().method()==="GET"?[{body,revision:crypto.randomUUID()}]:{revision:crypto.randomUUID()}):[]});
   });
-  await page.route("**/storage/v1/**",r=>r.abort());
+  const photo=await sharp({create:{width:16,height:16,channels:3,background:"#0891b2"}}).jpeg().toBuffer();
+  await page.route("**/storage/v1/**",r=>r.fulfill({
+    headers:{"Access-Control-Allow-Origin":origin,"Access-Control-Allow-Headers":"*","Access-Control-Allow-Methods":"GET,OPTIONS"},
+    contentType:"image/jpeg",body:photo
+  }));
   const axe=createRequire(import.meta.url).resolve("axe-core/axe.min.js");
   async function audit(route){
     step=route;
@@ -62,6 +88,11 @@ try {
   await page.waitForURL("**/dashboard");
 
   for(const route of ["dashboard","water","activity","medicines","family","caregivers","wearables","reminders","analytics","privacy","onboarding","settings"])await audit(route);
+  assert.deepEqual([...observed].sort(),["auth","rest","storage"]);
+  assert.equal(cacheViolation,false);
+  assert(await page.evaluate(async()=>!!navigator.serviceWorker.controller &&
+    !(await caches.keys()).length && !localStorage.getItem("aquentyra_workspace_v1")));
+  console.log("Auth, workspace and private photo no-store checks passed");
   await page.getByRole("button",{name:"Sign out",exact:true}).click();
   await page.waitForURL("**/auth/login");
 } catch(e){console.log("Audit stopped",step,e.name);process.exitCode=1}

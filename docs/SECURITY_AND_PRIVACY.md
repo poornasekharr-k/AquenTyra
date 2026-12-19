@@ -6,7 +6,7 @@
 2. **Row-Level Security (RLS):** Enabled on all 18 PostgreSQL tables in `supabase/migrations/0001_initial_schema.sql`.
 3. **Private Photo Storage:** `water-photos` Supabase Storage bucket is created with `public = false`, 5 MB limit, MIME allowlist (`jpeg`, `png`, `webp`), and owner-folder access rules (`{owner_user_id}/{profile_id}/{filename}`).
 4. **EXIF/GPS Metadata Removal:** `compressAndStripPhoto()` redraws selected images onto a fresh HTML5 canvas before preview or upload, removing camera EXIF and GPS metadata automatically.
-5. **Safe Offline Caching:** `public/sw.js` caches only public static shell assets and explicitly refuses to cache `/api/*`, `/auth/*`, or Supabase responses.
+5. **Offline privacy** - The service worker uses a self-contained public fallback for failed page navigations. It writes no responses to Cache Storage and retires only legacy AQUENTYRA shell caches. Supabase client requests use no-store. Session cookies remain necessary for sign-in.
 6. **Voice Privacy Shield:** By default, voice reminders avoid speaking specific medicine names aloud.
 7. **Server-Side Validation:** API routes (`/api/water-logs`) verify auth sessions and validate payloads using Zod.
 8. **No Exposed Service Role Keys:** Only `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` are referenced in frontend code.

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { InstallApp } from "@/components/shared/sw-registrar";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -168,6 +169,7 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
               </Link>
             );
           })}
+          <InstallApp />
         </nav>
 
         <div className="p-3 border-t border-[var(--aq-border)] text-[11px] text-[var(--aq-muted)] space-y-1">
@@ -386,6 +388,9 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
         })}
         <button
           type="button"
+          aria-expanded={moreDrawerOpen}
+          aria-haspopup="dialog"
+          data-active={navItems.slice(4).some(item => pathname === item.href)}
           onClick={() => setMoreDrawerOpen(true)}
           className="flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold text-[var(--aq-muted)] rounded-xl my-1 cursor-pointer"
         >
@@ -396,8 +401,9 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
 
       {/* Mobile More Drawer */}
       {moreDrawerOpen && (
-        <div
-          className="lg:hidden fixed inset-0 z-50 bg-slate-950/40 backdrop-blur-xs flex items-end"
+        <dialog ref={element => { if (element && !element.open) element.showModal(); }}
+          aria-label="More in AQUENTYRA" onClose={() => setMoreDrawerOpen(false)}
+          className="aq-drawer"
           onClick={() => setMoreDrawerOpen(false)}
         >
           <div
@@ -439,11 +445,12 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
                 );
               })}
             </div>
+            <InstallApp />
             <p className="text-[11px] text-[var(--aq-muted)] leading-snug pt-2 border-t border-[var(--aq-border)]">
               {t.common.medicalDisclaimer}
             </p>
           </div>
-        </div>
+        </dialog>
       )}
     </div>
   );

@@ -837,18 +837,18 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     for (const key of dueRefillSlots(state, now, date)) {
       if (!claimReminderSlot(key)) continue;
       toast("Refill reminder", "Review low stock in Medicines.", "info");
-      const sent = sendBrowserNotification("AQUENTYRA", "Check your supplies.", key);
-      logNotificationEvent({profileId:id, category:"refill", title:"Refill reminder",
-        reminderKey:key, body:"Check your supplies.", channel:sent ? "browser" : "in_app", verifiedDelivery:false});
+      const delivery = sendBrowserNotification("AQUENTYRA", "Check your supplies.", key);
+      void delivery.then(sent => logNotificationEvent({profileId:id, category:"refill", title:"Refill reminder",
+        reminderKey:key, body:"Check your supplies.", channel:sent ? "browser" : "in_app", verifiedDelivery:false}));
     }
     for (const key of dueMedicineSlots(state, now, date)) {
       if (state.notificationHistory.some(item => item.reminderKey === key) || !claimReminderSlot(key)) continue;
       toast("Medicine reminder", "Check your schedule.", "info");
-      const sent = sendBrowserNotification("AQUENTYRA", "Check your schedule.", key);
+      const delivery = sendBrowserNotification("AQUENTYRA", "Check your schedule.", key);
       if (state.accessibility.voiceReminders && allowed(state, "voice_reminders"))
         speakReminder("Please check your schedule.", state.language);
-      logNotificationEvent({profileId:id, reminderKey:key, category:"medicine", title:"Medicine reminder",
-        body:"Check your schedule.", channel:sent ? "browser" : "in_app", verifiedDelivery:false});
+      void delivery.then(sent => logNotificationEvent({profileId:id, reminderKey:key, category:"medicine", title:"Medicine reminder",
+        body:"Check your schedule.", channel:sent ? "browser" : "in_app", verifiedDelivery:false}));
     }
   });
 
@@ -953,7 +953,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       <div
         aria-live="polite"
         aria-atomic="true"
-        className="fixed bottom-20 md:bottom-6 right-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100vw-2rem)] pointer-events-none no-print"
+        className="aq-toasts fixed bottom-20 lg:bottom-6 right-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100vw-2rem)] pointer-events-none no-print"
       >
         {toasts.map((item) => (
           <div

@@ -14,7 +14,7 @@
 ```text
 aquentyra/
 ├── public/
-│   ├── icons/                 # Installable PWA SVG icons
+│   ├── icons/                 # PWA icons, maskable PNG and Apple startup images
 │   ├── images/                # Custom editorial wellness imagery
 │   └── sw.js                  # Safe offline shell service worker
 ├── src/

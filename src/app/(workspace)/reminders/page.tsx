@@ -85,8 +85,8 @@ export default function RemindersPage() {
     }
   }
 
-  function handleTestBrowser() {
-    const ok = sendBrowserNotification(
+  async function handleTestBrowser() {
+    const ok = await sendBrowserNotification(
       t.reminderMessages.waterTitle,
       t.reminderMessages.waterBody,
       `aq-test-water-${Date.now()}`
@@ -155,7 +155,7 @@ export default function RemindersPage() {
             <CardTitle className="flex items-center gap-2">
               <Bell className="h-5 w-5 text-[#0891b2]" /> Device Permissions
             </CardTitle>
-            <CardDescription>Choose how this device alerts you.</CardDescription>
+            <CardDescription>On iPhone or iPad, install the app from Safari and open it from your Home Screen before enabling notifications. Support varies by device.</CardDescription>
           </CardHeader>
 
           <div className="rounded-xl bg-[var(--aq-surface-muted)] p-3.5 flex items-center justify-between gap-3">

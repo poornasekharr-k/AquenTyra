@@ -28,16 +28,21 @@ export async function requestNotificationPermission(): Promise<NotificationPermi
   return Notification.requestPermission();
 }
 
-export function sendBrowserNotification(title: string, body: string, tag: string): boolean {
-  if (typeof window === "undefined" || !("Notification" in window)) return false;
-  if (Notification.permission !== "granted") return false;
+export async function sendBrowserNotification(title: string, body: string, tag: string): Promise<boolean> {
+  if (getNotificationPermissionState() !== "granted") return false;
+  const options = { body, tag, icon: "/icons/icon-192.png" };
+  // Mobile browsers may only support notifications through a service worker.
   try {
-    new Notification(title, {
-      body,
-      tag,
-      icon: "/icons/icon-192.svg",
-      badge: "/icons/icon-192.svg",
-    });
+    const registration = await navigator.serviceWorker?.getRegistration();
+    if (registration?.active && registration.showNotification) {
+      await registration.showNotification(title, options);
+      return true;
+    }
+  } catch {
+    // A desktop browser may still permit foreground notifications.
+  }
+  try {
+    new Notification(title, options);
     return true;
   } catch {
     return false;

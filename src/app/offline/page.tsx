@@ -18,14 +18,14 @@ export default function OfflinePage() {
           You&apos;re currently offline
         </h1>
         <p className="text-sm text-[var(--aq-muted)] mt-2">
-          For your privacy, AQUENTYRA does not insecurely cache private health records or photos inside the service worker.
+          Reconnect to view your account. The offline screen stores no health records or photos.
         </p>
 
         <div className="mt-6 text-left space-y-3 bg-[var(--aq-surface-muted)] rounded-2xl p-4 text-sm">
           <div className="flex items-start gap-2.5">
             <CheckCircle2 className="h-4 w-4 text-teal-700 shrink-0 mt-0.5" />
             <span>
-              <strong>Works offline:</strong> View this shell, and in Demo Mode your local entries remain in your browser with duplicate prevention until you reconnect.
+              You can retry when you have a connection. This screen does not queue changes.
             </span>
           </div>
           <div className="flex items-start gap-2.5">

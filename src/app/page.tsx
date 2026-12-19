@@ -1,5 +1,6 @@
 ﻿"use client";
 
+import { InstallApp } from "@/components/shared/sw-registrar";
 import Link from "next/link";
 import Image from "next/image";
 import { useState } from "react";
@@ -39,6 +40,7 @@ export default function LandingPage() {
         <Link href="/" aria-label="AQUENTYRA home"><BrandLogo/></Link>
         <nav id="welcome-links" aria-label="Main" data-open={open}>
           {links.map(([title,id])=><a key={id} href={"#"+id} onClick={()=>setOpen(false)}>{title}</a>)}
+          <InstallApp />
           <Link className="phone-start" href="/auth/register">Create an account</Link>
         </nav>
         <div className="welcome-actions">

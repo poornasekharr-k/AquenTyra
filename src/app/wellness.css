@@ -154,3 +154,51 @@ html.high-contrast .aq-primary-btn,html.high-contrast .workspace aside nav a[ari
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 html.reduced-motion{scroll-behavior:auto}
+
+/* Installation and touch navigation */
+.aq-install {
+  display:inline-flex; align-items:center; justify-content:center; gap:.45rem;
+  min-height:44px; border-radius:14px; padding:.55rem .85rem; cursor:pointer;
+  color:#075978; background:#ddf6fc; font-size:.92rem; font-weight:700; white-space:nowrap
+}
+.aq-install:hover {background:#c2eef8}
+.workspace .aq-install {width:100%}
+.aq-install-dialog {
+  margin:auto; width:min(28rem,92vw); padding:clamp(1rem,5vw,1.65rem);
+  max-height:88dvh; overflow:auto; overscroll-behavior:contain;
+  border-radius:24px; color:var(--aq-navy); background:var(--aq-surface); line-height:1.55
+}
+.aq-install-dialog [aria-pressed=true] {background:#00678a;color:white}
+.aq-install-dialog button {cursor:pointer}
+.aq-install-dialog::backdrop,.aq-drawer::backdrop {background:#06253e80;backdrop-filter:blur(4px)}
+html:has(dialog[open]) {overflow:hidden}
+.aq-drawer {
+  margin:auto auto 0; width:min(100%,38rem); max-width:100%; color:inherit;
+  border-radius:1.5rem 1.5rem 0 0; background:var(--aq-surface);
+  padding-bottom:env(safe-area-inset-bottom); overscroll-behavior:contain
+}
+.aq-drawer>div {max-height:80dvh;overscroll-behavior:contain}
+@media (max-width:1023px) {
+  html {scroll-padding-block:5rem calc(6.5rem + env(safe-area-inset-bottom))}
+  .workspace>nav {box-shadow:0 -6px 20px #043b5e0a;height:auto;min-height:calc(4.4rem + env(safe-area-inset-bottom))}
+  .workspace>nav :is(a,button) {min-width:0;padding-block:.45rem}
+  .workspace>nav :is([aria-current], [data-active=true]) {background:#def5fc;color:#07587d;font-weight:700}
+  .workspace>nav :is(a,button):active {background:#c0ecf9;color:#004765}
+  .workspace>nav, .workspace header, .welcome-nav {
+    padding-left:max(.4rem,env(safe-area-inset-left));padding-right:max(.4rem,env(safe-area-inset-right))
+  }
+  .workspace main {padding-inline:max(1rem,env(safe-area-inset-left)) max(1rem,env(safe-area-inset-right))}
+  .aq-toasts {bottom:calc(5rem + env(safe-area-inset-bottom))}
+  .welcome-nav nav[data-open=true] {max-height:75dvh;overflow:auto;overscroll-behavior:contain}
+}
+@media (pointer:coarse), (max-width:1023px) {
+  :is(button, summary, a, select, input, label) {touch-action:manipulation}
+  button,summary,select,input:not([type=checkbox],[type=radio],[type=hidden],[type=range]),
+  label:has(input[type=radio],input[type=checkbox]) {min-height:44px}
+  input:not([type=checkbox],[type=radio]),textarea,select {font-size:max(16px,1rem)}
+  button[aria-label]:has(svg:only-child) {min-width:44px}
+}
+@media (display-mode:standalone) {
+  .aq-install {display:none}
+  .workspace header,.welcome-nav {padding-top:env(safe-area-inset-top);height:auto;min-height:calc(4rem + env(safe-area-inset-top))}
+}

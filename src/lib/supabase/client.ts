@@ -16,5 +16,7 @@ export function createClient() {
       "Supabase environment variables are not configured. Copy .env.example to .env.local and add your free Supabase URL and publishable key."
     );
   }
-  return createBrowserClient(url, key);
+  return createBrowserClient(url, key, {
+    global: { fetch: (input, init) => fetch(input, { ...init, cache: "no-store" }) },
+  });
 }

@@ -21,7 +21,17 @@ export async function checkForms(p, state, fail) {
   await p.getByText("Hydration card",{exact:true}).waitFor();
   await button("Edit cards").click();
   await p.setViewportSize({width:375,height:812});
+  const mobile = p.getByRole("navigation",{name:"Mobile navigation"});
+  for (const width of [320,375,768]) {
+    await p.setViewportSize({width,height:812});
+    assert(await mobile.isVisible());
+    const sizes = await mobile.locator("a,button").evaluateAll(els=>els.map(el=>el.getBoundingClientRect()));
+    assert.equal(sizes.length,5);
+    assert(sizes.every(rect=>rect.width>=44 && rect.height>=44 && rect.bottom<=812 && rect.left>=0 && rect.right<=width));
+  }
   await button("More").click();
+  await p.locator(".aq-drawer").getByRole("button",{name:"Install App"}).click();
+  await p.getByRole("button",{name:"Close installation instructions"}).click();
   await button("Close menu").click();
   await p.setViewportSize({width:1280,height:850});
   await p.locator('aside nav a[href="/water"]').click();

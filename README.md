@@ -34,6 +34,18 @@ AQUENTYRA is an open-source, free-tier-friendly personal and family wellness web
 
 ---
 
+## Installing AQUENTYRA
+
+Choose **Install App** from the landing page menu, dashboard sidebar or **More** on mobile. Install from a secure HTTPS origin or localhost. A development computer's localhost address is not accessible as localhost on a phone.
+
+- Android phones and tablets can use the Chrome install prompt or browser menu.
+- On iPhone or iPad use Safari, Share, Add to Home Screen, then Add. Enable Open as Web App if available.
+- On desktop use Chrome or Edge installation controls, or Add to Dock in supported versions of Safari.
+
+Launching the app opens the dashboard or sign-in screen. An internet connection is required for account data. The offline screen does not queue edits. Reminders run in an open workspace and may be delayed in background tabs. Installation does not enable scheduled push delivery.
+
+After a production build, run `node tests/pwa.mjs` with local Chrome and Playwright Core available. The test starts a temporary loopback server on port 3197, checks installability, touch layouts, the offline fallback and Cache Storage, then closes the server.
+
 ## Storage modes
 
 - **Without `.env.local` configured (Demo Mode):** Uses clearly labeled **synthetic sample data** stored locally in your browser (`localStorage`). No real passwords or health data leave your device. Auth pages honestly explain that real authentication activates once Supabase is connected.
