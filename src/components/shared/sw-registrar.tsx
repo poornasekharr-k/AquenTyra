@@ -93,7 +93,7 @@ export function ServiceWorkerRegistrar({ children }: { children: React.ReactNode
             onClick={() => dialog.current?.close()} className="grid size-11 place-items-center"><X /></button>
         </div>
         <h2 id="install-title" className="font-display font-bold text-2xl mt-4">Install AQUENTYRA</h2>
-        <p className="my-3">Open your wellness dashboard from your home screen or desktop.</p>
+        <p className="my-3">{process.env.NEXT_PUBLIC_SAMPLE_ONLY === "true" ? "Open the synthetic demo from your home screen." : "Open your wellness dashboard from your home screen or desktop."}</p>
         {prompt && <button className="aq-install" type="button" onClick={install}><Download size={18}/> Install now</button>}
         <p role="status">{message}</p>
         <div className="flex flex-wrap gap-1 my-3">
@@ -107,7 +107,7 @@ export function ServiceWorkerRegistrar({ children }: { children: React.ReactNode
         <ol className="list-decimal pl-5 space-y-2">
           {instructions[platform].map(text => <li key={text}>{text}</li>)}
         </ol>
-        <p className="mt-5 text-sm text-[var(--aq-muted)]">Records require internet. Keep the app open for reminders. Background alerts can be delayed or missed.</p>
+        <p className="mt-5 text-sm text-[var(--aq-muted)]">{process.env.NEXT_PUBLIC_SAMPLE_ONLY === "true" ? "Sample entries reset on refresh. No alerts are sent." : "Records require internet. Keep the app open for reminders. Background alerts can be delayed or missed."}</p>
       </dialog>
     </InstallContext.Provider>
   );

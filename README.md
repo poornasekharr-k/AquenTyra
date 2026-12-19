@@ -46,6 +46,14 @@ Launching the app opens the dashboard or sign-in screen. An internet connection 
 
 After a production build, run `node tests/pwa.mjs` with local Chrome and Playwright Core available. The test starts a temporary loopback server on port 3197, checks installability, touch layouts, the offline fallback and Cache Storage, then closes the server.
 
+## Static sample for public review
+
+Run `npm.cmd run build:demo` from the project root. This builds a separate, allowlisted static export in a temporary directory using the locked dependencies. Run `node tests/demo.mjs` with Playwright Core and Chrome to test the export. The generated directory path is recorded in `.next/cache/verified-demo-path.txt`.
+
+Only the verified static **out** directory belongs in the isolated demo project. Do not attach Git, credentials, Supabase variables or account routes. The sample controls use in-memory state and reset on refresh. The landing-page sample flag by itself does not isolate the application. The full Next.js app without Supabase still uses local browser storage and is unsuitable for this fallback.
+
+Keep the full app and repository restricted until hosted cross-account access, photo isolation, caregiver revocation and password recovery pass. No private configuration belongs in Git, including in earlier revisions.
+
 ## Storage modes
 
 - **Without `.env.local` configured (Demo Mode):** Uses clearly labeled **synthetic sample data** stored locally in your browser (`localStorage`). No real passwords or health data leave your device. Auth pages honestly explain that real authentication activates once Supabase is connected.
