@@ -1,5 +1,9 @@
 # AQUENTYRA — Your Personal Wellness Companion
 
+[Open the live AQUENTYRA website](https://aquentyra-synthetic-demo.vercel.app)
+
+The public demo runs entirely on synthetic examples. Account access and real health records remain separate while security testing continues.
+
 **Tagline:** *"Small Habits. Healthier Days."*
 
 AQUENTYRA is an open-source, free-tier-friendly personal and family wellness web application built with Next.js App Router, React, TypeScript, Tailwind CSS, Recharts, Lucide React, and Supabase. It helps people across every age group (children via guardian-managed profiles, teenagers, adults, and older adults) organize hydration, medicine schedules, refills, everyday movement, and calm reminders.
@@ -27,7 +31,7 @@ AQUENTYRA is an open-source, free-tier-friendly personal and family wellness web
 - **Caregiver Mode (`/caregivers`)**: Explicit invitations, granular permissions, access history, and instant revocation.
 - **Smart Reminders & Notifications (`/reminders`)**: Real Browser Notification API & Web Speech API voice reminder testing, quiet hours, snooze duration, timezone display, privacy-safe phrasing by default, and honest limitation notices.
 - **Analytics & Printable Weekly Reports (`/analytics`)**: 7/14/30-day interactive Recharts trends, CSV export, printable layout, and clear self-reported vs clinical labels.
-- **Daily steps** in Activity support manual totals and an opt-in Health Connect reader for Android device testing. A new reading replaces the same day's total. CSV import remains available under Profile.
+- **Daily steps** in Activity are entered manually from a phone or watch. Saving a new total replaces the previous entry for that day. CSV import remains available under Profile.
 - **Multilingual Support**: English (`en`), Telugu (`te`), and Hindi (`hi`) via centralized dictionary (`src/lib/i18n.ts`). Medicine names and doctor instructions are never auto-translated.
 - **Accessibility**: Dark mode, large text, high contrast, reduced motion, simplified mode, skip-to-content link, keyboard focus rings, and screen-reader labels.
 - **Progressive Web App (PWA)**: Web App Manifest (`src/app/manifest.ts`), safe static-shell service worker (`public/sw.js` that never caches health records or private photos), online/offline indicator, and friendly `/offline` page.
@@ -36,7 +40,7 @@ AQUENTYRA is an open-source, free-tier-friendly personal and family wellness web
 
 ## Installing AQUENTYRA
 
-The [public demo](https://aquentyra-synthetic-demo.vercel.app) only shows synthetic samples. It cannot sign in or read steps. For the private Android client, follow the [debug build and device checklist](docs/ANDROID.md).
+AQUENTYRA runs in a browser and can be installed as a Progressive Web App. The installed demo keeps the same sample-only restrictions.
 
 Choose **Install App** from the landing page menu, dashboard sidebar or **Profile** on mobile. Install from a secure HTTPS origin or localhost. A development computer's localhost address is not accessible as localhost on a phone.
 
@@ -44,7 +48,7 @@ Choose **Install App** from the landing page menu, dashboard sidebar or **Profil
 - On iPhone or iPad use Safari, Share, Add to Home Screen, then Add. Enable Open as Web App if available.
 - On desktop use Chrome or Edge installation controls, or Add to Dock in supported versions of Safari.
 
-Launching the app opens the dashboard or sign-in screen. An internet connection is required for account data. The offline screen does not queue edits. Reminders run in an open workspace and may be delayed in background tabs. Installation does not enable scheduled push delivery.
+The public demo opens the interactive sample. The full application opens the dashboard or sign-in screen. An internet connection is required for account data. The offline screen does not queue edits. Reminders run in an open workspace and may be delayed in background tabs. Installation does not enable scheduled push delivery.
 
 After a production build, run `node tests/pwa.mjs` with local Chrome and Playwright Core available. The test starts a temporary loopback server on port 3197, checks installability, touch layouts, the offline fallback and Cache Storage, then closes the server.
 

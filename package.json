@@ -3,8 +3,6 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "android:sync": "npm run build:native && cap sync android",
-    "build:native": "node scripts/build-native.mjs",
     "dev": "next dev",
     "build": "next build",
     "build:demo": "node scripts/build-demo.mjs",
@@ -12,10 +10,6 @@
     "lint": "eslint"
   },
   "dependencies": {
-    "@capacitor/android": "9.2.0",
-    "@capacitor/app": "9.0.2",
-    "@capacitor/core": "9.2.0",
-    "@capacitor/ios": "9.2.0",
     "@radix-ui/react-slot": "^1.5.4",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.1",
@@ -30,13 +24,10 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@capacitor/cli": "9.2.0",
-    "@tailwindcss/cli": "4.3.3",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "esbuild": "0.28.2",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
     "tailwindcss": "4.3.3",

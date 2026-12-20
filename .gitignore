@@ -77,18 +77,12 @@ serviceAccount*.json
 *.tsbuildinfo
 next-env.d.ts
 
+# Keep retired build artifacts and local settings out of the web repository
 /native-web/
-/android/local.properties
-/android/app/src/main/assets/
+/android/
+/ios/
+/.vscode/
 *.keystore
 *.apk
 *.aab
 .gradle/
-/android/build/
-/.vscode/
-/android/.kotlin/
-/android/app/google-services.json
-/android/keystore.properties
-/ios/App/App/public/
-/ios/App/App/capacitor.config.json
-/ios/App/App/GoogleService-Info.plist

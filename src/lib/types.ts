@@ -43,7 +43,7 @@ export interface DashboardCardPrefs {
 
 export interface DailySteps {
   count: number;
-  source: "manual" | "health-connect" | "healthkit";
+  source: "manual";
   updatedAt: string;
 }
 
@@ -59,7 +59,6 @@ export interface WellnessProfile {
   heightCm?: number;
   stepGoal?: number;
   stepDays?: Record<string, DailySteps>;
-  stepDevice?: string;
   weightKg?: number;
   preferredUnits: "metric" | "imperial";
   language: LanguageCode;

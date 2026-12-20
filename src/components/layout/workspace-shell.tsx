@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState } from "react";
-import { StepSync } from "@/components/steps";
 import { InstallApp } from "@/components/shared/sw-registrar";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -365,7 +364,7 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
               <Link key={href} href={href}><Icon size={22}/>{label}</Link>)}
             <InstallApp />
           </nav>}
-          <StepSync key={activeProfile.id}>{children}</StepSync>
+          <React.Fragment key={activeProfile.id}>{children}</React.Fragment>
         </main>
 
         <footer className="hidden lg:block px-8 py-4 border-t border-[var(--aq-border)] text-xs text-[var(--aq-muted)] max-w-6xl w-full mx-auto no-print">

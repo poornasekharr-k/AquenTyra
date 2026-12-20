@@ -304,11 +304,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }));
   }, []);
 
-  const owner = cloud?.owner;
   const saveSteps = useCallback((change: StepChange) => {
     const day = formatDateISO(new Date());
-    setState(prev => applyStepChange(prev, change, day, owner));
-  }, [owner]);
+    setState(prev => applyStepChange(prev, change, day));
+  }, []);
 
   const updateProfile = useCallback((profileId: string, patch: Partial<WellnessProfile>) => {
     setState((prev) => ({
@@ -321,7 +320,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         return {
           ...p,
           ...patch,
-          ...(ageYears < 18 ? { stepDevice: undefined, stepGoal: undefined } : {}),
+          ...(ageYears < 18 ? { stepGoal: undefined } : {}),
           ageYears,
           ageGroup,
         };
@@ -795,8 +794,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             ];
         const revoke = !granted && ["health_data","caregiver_sharing"].includes(consentType);
         return { ...prev, consents: nextConsents,
-          profiles: !granted && consentType === "health_data" ? prev.profiles.map(p =>
-            p.id === prev.activeProfileId ? {...p, stepDevice: undefined} : p) : prev.profiles,
           caregivers: revoke ? prev.caregivers.map(c => c.ownerProfileId === prev.activeProfileId ?
             {...c,status:"revoked" as const,revokedAt:new Date().toISOString()} : c) : prev.caregivers
         };
