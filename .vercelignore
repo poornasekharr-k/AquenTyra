@@ -20,7 +20,7 @@ playwright-report
 docs
 tmp
 backups
-supabase
+/supabase/
 android
 ios
 native-web
