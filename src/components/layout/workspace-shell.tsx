@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { StepSync } from "@/components/steps";
 import { InstallApp } from "@/components/shared/sw-registrar";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -22,7 +23,7 @@ import {
   Sun,
   Moon,
   ChevronDown,
-  Menu,
+  House, CircleUserRound,
   X,
   Info,
 } from "lucide-react";
@@ -48,7 +49,6 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
 
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const [a11yMenuOpen, setA11yMenuOpen] = useState(false);
-  const [moreDrawerOpen, setMoreDrawerOpen] = useState(false);
 
   const policy = getAgePolicy(activeProfile.ageGroup);
 
@@ -66,7 +66,14 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
     { href: "/settings", label: t.nav.settings, icon: Settings },
   ];
 
-  const primaryBottomTabs = navItems.slice(0, 4);
+  const labels = {
+    en: ["Home", "Water", "Activity", "Medicine", "Profile"],
+    hi: ["\u0918\u0930", t.nav.water, t.nav.activity, t.nav.medicines, "\u092a\u094d\u0930\u094b\u092b\u093c\u093e\u0907\u0932"],
+    te: ["\u0c39\u0c4b\u0c2e\u0c4d", t.nav.water, t.nav.activity, t.nav.medicines, "\u0c2a\u0c4d\u0c30\u0c4a\u0c2b\u0c48\u0c32\u0c4d"],
+  }[state.language];
+  const primaryBottomTabs = [navItems[0],navItems[1],navItems[3],navItems[2],navItems[10]].map((item,i) => ({
+    ...item, label: labels[i], icon: i === 0 ? House : i === 4 ? CircleUserRound : item.icon
+  }));
 
   return (
     <div className="workspace min-h-screen flex bg-[var(--aq-bg)] text-[var(--aq-fg)]">
@@ -353,7 +360,12 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
           id="main-content" data-route={pathname}
           className="flex-1 px-4 sm:px-6 lg:px-8 py-6 pb-24 lg:pb-10 max-w-7xl w-full mx-auto"
         >
-          <React.Fragment key={activeProfile.id}>{children}</React.Fragment>
+          {pathname === "/settings" && <nav className="profile-tools lg:hidden" aria-label="Profile shortcuts">
+            {navItems.slice(4,10).map(({href, label, icon: Icon}) =>
+              <Link key={href} href={href}><Icon size={22}/>{label}</Link>)}
+            <InstallApp />
+          </nav>}
+          <StepSync key={activeProfile.id}>{children}</StepSync>
         </main>
 
         <footer className="hidden lg:block px-8 py-4 border-t border-[var(--aq-border)] text-xs text-[var(--aq-muted)] max-w-6xl w-full mx-auto no-print">
@@ -381,77 +393,12 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
                   : "text-[var(--aq-muted)]"
               )}
             >
-              <Icon className="h-5 w-5" />
-              <span className="truncate max-w-full px-1">{item.label}</span>
+              <Icon className="size-6" />
+              <span className="max-w-full">{item.label}</span>
             </Link>
           );
         })}
-        <button
-          type="button"
-          aria-expanded={moreDrawerOpen}
-          aria-haspopup="dialog"
-          data-active={navItems.slice(4).some(item => pathname === item.href)}
-          onClick={() => setMoreDrawerOpen(true)}
-          className="flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold text-[var(--aq-muted)] rounded-xl my-1 cursor-pointer"
-        >
-          <Menu className="h-5 w-5" />
-          <span>{t.nav.more}</span>
-        </button>
       </nav>
-
-      {/* Mobile More Drawer */}
-      {moreDrawerOpen && (
-        <dialog ref={element => { if (element && !element.open) element.showModal(); }}
-          aria-label="More in AQUENTYRA" onClose={() => setMoreDrawerOpen(false)}
-          className="aq-drawer"
-          onClick={() => setMoreDrawerOpen(false)}
-        >
-          <div
-            className="w-full rounded-t-3xl bg-[var(--aq-surface)] border-t border-[var(--aq-border)] p-5 space-y-4 max-h-[82vh] overflow-y-auto"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between">
-              <p className="font-display text-lg font-bold text-[var(--aq-navy)]">
-                More in AQUENTYRA
-              </p>
-              <button
-                type="button"
-                onClick={() => setMoreDrawerOpen(false)}
-                aria-label="Close menu"
-                className="p-2 rounded-xl hover:bg-[var(--aq-surface-muted)] cursor-pointer"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-            <div className="grid grid-cols-2 gap-2.5">
-              {navItems.slice(4).map((item) => {
-                const Icon = item.icon;
-                const active = pathname === item.href;
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    onClick={() => setMoreDrawerOpen(false)}
-                    className={cn(
-                      "flex items-center gap-2.5 p-3.5 rounded-2xl border text-sm font-semibold",
-                      active
-                        ? "bg-[#0891b2] text-white border-[#0891b2]"
-                        : "border-[var(--aq-border)] bg-[var(--aq-surface-muted)] text-[var(--aq-navy)]"
-                    )}
-                  >
-                    <Icon className="h-4 w-4 shrink-0" />
-                    <span className="truncate">{item.label}</span>
-                  </Link>
-                );
-              })}
-            </div>
-            <InstallApp />
-            <p className="text-[11px] text-[var(--aq-muted)] leading-snug pt-2 border-t border-[var(--aq-border)]">
-              {t.common.medicalDisclaimer}
-            </p>
-          </div>
-        </dialog>
-      )}
     </div>
   );
 }

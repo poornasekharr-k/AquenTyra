@@ -219,7 +219,7 @@ export default function WaterPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-[var(--aq-navy)]">
-            Water Tracker
+            Water
           </h1>
           <p className="text-sm text-[var(--aq-muted)] mt-1">
             Log what {activeProfile.fullName} drank today. Add a photo if you like.
@@ -242,7 +242,7 @@ export default function WaterPage() {
         <div className="space-y-1">
           <p>{policy.hydrationGuidance}</p>
           <p className="opacity-85">
-            Avoid excessive or rapid drinking. You are never penalized for not finishing a goal.
+            Avoid excessive or rapid drinking.
           </p>
         </div>
       </div>
@@ -324,7 +324,7 @@ export default function WaterPage() {
           </p>
         </Card>
 
-        <Card className="lg:col-span-7 space-y-5">
+        <Card className="order-first lg:order-none lg:col-span-7 space-y-5">
           <div>
             <CardTitle className="flex items-center gap-2">
               <Droplets className="h-5 w-5 text-[#0891b2]" />

@@ -27,7 +27,7 @@ AQUENTYRA is an open-source, free-tier-friendly personal and family wellness web
 - **Caregiver Mode (`/caregivers`)**: Explicit invitations, granular permissions, access history, and instant revocation.
 - **Smart Reminders & Notifications (`/reminders`)**: Real Browser Notification API & Web Speech API voice reminder testing, quiet hours, snooze duration, timezone display, privacy-safe phrasing by default, and honest limitation notices.
 - **Analytics & Printable Weekly Reports (`/analytics`)**: 7/14/30-day interactive Recharts trends, CSV export, printable layout, and clear self-reported vs clinical labels.
-- **Wearables & CSV Import (`/wearables`)**: Modular future-ready architecture with a real CSV activity importer (zero fake wearable connections).
+- **Daily steps** in Activity support manual totals and an opt-in Health Connect reader for Android device testing. A new reading replaces the same day's total. CSV import remains available under Profile.
 - **Multilingual Support**: English (`en`), Telugu (`te`), and Hindi (`hi`) via centralized dictionary (`src/lib/i18n.ts`). Medicine names and doctor instructions are never auto-translated.
 - **Accessibility**: Dark mode, large text, high contrast, reduced motion, simplified mode, skip-to-content link, keyboard focus rings, and screen-reader labels.
 - **Progressive Web App (PWA)**: Web App Manifest (`src/app/manifest.ts`), safe static-shell service worker (`public/sw.js` that never caches health records or private photos), online/offline indicator, and friendly `/offline` page.
@@ -36,7 +36,9 @@ AQUENTYRA is an open-source, free-tier-friendly personal and family wellness web
 
 ## Installing AQUENTYRA
 
-Choose **Install App** from the landing page menu, dashboard sidebar or **More** on mobile. Install from a secure HTTPS origin or localhost. A development computer's localhost address is not accessible as localhost on a phone.
+The [public demo](https://aquentyra-synthetic-demo.vercel.app) only shows synthetic samples. It cannot sign in or read steps. For the private Android client, follow the [debug build and device checklist](docs/ANDROID.md).
+
+Choose **Install App** from the landing page menu, dashboard sidebar or **Profile** on mobile. Install from a secure HTTPS origin or localhost. A development computer's localhost address is not accessible as localhost on a phone.
 
 - Android phones and tablets can use the Chrome install prompt or browser menu.
 - On iPhone or iPad use Safari, Share, Add to Home Screen, then Add. Enable Open as Web App if available.

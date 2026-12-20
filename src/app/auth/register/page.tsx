@@ -43,7 +43,7 @@ export default function RegisterPage() {
         email,
         password,
         options: {
-          emailRedirectTo: `${window.location.origin}/auth/callback?next=/onboarding`,
+          emailRedirectTo: process.env.NEXT_PUBLIC_NATIVE_BUILD === "1" ? "app.aquentyra.wellness://auth/onboarding" : `${window.location.origin}/auth/callback?next=/onboarding`,
           data: {
             full_name: fullName.trim(),
             privacy_consent_at: new Date().toISOString(),

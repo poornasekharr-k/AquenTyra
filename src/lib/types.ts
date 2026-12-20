@@ -41,6 +41,12 @@ export interface DashboardCardPrefs {
   achievements: boolean;
 }
 
+export interface DailySteps {
+  count: number;
+  source: "manual" | "health-connect" | "healthkit";
+  updatedAt: string;
+}
+
 export interface WellnessProfile {
   id: string;
   fullName: string;
@@ -51,6 +57,9 @@ export interface WellnessProfile {
   avatarColor: string;
   avatarInitials: string;
   heightCm?: number;
+  stepGoal?: number;
+  stepDays?: Record<string, DailySteps>;
+  stepDevice?: string;
   weightKg?: number;
   preferredUnits: "metric" | "imperial";
   language: LanguageCode;

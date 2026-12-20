@@ -11,6 +11,7 @@ import {
   CartesianGrid,
   Tooltip,
 } from "recharts";
+import { StepControls } from "@/components/steps";
 import { useApp } from "@/lib/store";
 import { getAgePolicy } from "@/lib/age-adaptive";
 import { ACTIVITY_META, estimateCaloriesMET } from "@/lib/met";
@@ -92,12 +93,14 @@ export default function ActivityPage() {
     <div className="space-y-6">
       <div>
         <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-[var(--aq-navy)]">
-          Physical Activity
+          Activity
         </h1>
         <p className="text-sm text-[var(--aq-muted)] mt-1">
           {policy.activityGuidance}
         </p>
       </div>
+
+      <StepControls key={todayISO} />
 
       {/* Gentle non-pressure reminder */}
       <div className="rounded-2xl border border-teal-200 dark:border-teal-900 bg-teal-50/70 dark:bg-teal-950/30 p-4 text-xs text-teal-950 dark:text-teal-100 flex items-start gap-2.5">
@@ -196,10 +199,10 @@ export default function ActivityPage() {
               <CardHeader className="mb-1">
                 <CardTitle className="flex items-center gap-2">
                   <Flame className="h-5 w-5 text-amber-600" />
-                  Estimated Expenditure
+                  Estimated calories burned
                 </CardTitle>
                 <CardDescription>
-                  Optional MET-based estimate (adults 18+ only)
+                  For this activity only
                 </CardDescription>
               </CardHeader>
 
@@ -221,7 +224,7 @@ export default function ActivityPage() {
                 <p className="font-display text-4xl font-extrabold text-[var(--aq-navy)] pt-1 tabular-nums">
                   ~{previewEstimate.estimatedKcal} <span className="text-base font-semibold">kcal</span>
                 </p>
-                <p className="text-[11px] text-[var(--aq-muted)] font-mono pt-1">
+                <p className="hidden lg:block text-[11px] text-[var(--aq-muted)] font-mono pt-1">
                   {previewEstimate.formulaText}
                 </p>
                 </> : <p>Enter a weight between 20 and 300 kg for an optional estimate.</p>}
@@ -236,12 +239,12 @@ export default function ActivityPage() {
             </>
           ) : (
             <div className="h-full flex flex-col justify-center space-y-3 text-center p-3">
-              <Badge variant="teal" className="mx-auto">Age-Adaptive Protection</Badge>
+              <Badge variant="teal" className="mx-auto">Your movement</Badge>
               <h3 className="font-display text-xl font-bold text-[var(--aq-navy)]">
-                Focus on enjoyment, not calories
+                Move in ways you enjoy
               </h3>
               <p className="text-sm text-[var(--aq-muted)] leading-relaxed">
-                For children and teenagers under 18, AQUENTYRA intentionally hides calorie-burning numbers and weight-loss targets — highlighting fun participation and consistency instead.
+                Children and teens can track movement without calorie or weight targets.
               </p>
             </div>
           )}
@@ -249,7 +252,7 @@ export default function ActivityPage() {
       </div>
 
       {/* Weekly Activity Chart */}
-      <Card>
+      <Card className="hidden lg:block">
         <CardHeader>
           <CardTitle>7-Day Activity Trend</CardTitle>
           <CardDescription>Minutes of logged movement per day</CardDescription>

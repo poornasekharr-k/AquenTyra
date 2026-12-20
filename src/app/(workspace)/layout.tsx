@@ -1,3 +1,4 @@
+import "../mobile.css";
 import { WorkspaceShell } from "@/components/layout/workspace-shell";
 
 export default function WorkspaceLayout({ children }: { children: React.ReactNode }) {

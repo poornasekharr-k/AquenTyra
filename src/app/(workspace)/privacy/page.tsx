@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import type { ConsentRecord } from "@/lib/types";
 
 const CONSENT_ITEMS: { type: ConsentRecord["consentType"]; title: string; desc: string }[] = [
-  { type: "health_data", title: "Personal wellness tracking", desc: "Store optional hydration, medicine, and activity logs you enter." },
+  { type: "health_data", title: "Personal wellness tracking", desc: "Save water, medicine, activity and step totals. Turning this off stops step sync." },
   { type: "photo_storage", title: "Optional water photo storage", desc: "Save compressed bottle photos (with GPS metadata removed) privately." },
   { type: "voice_reminders", title: "Voice reminder playback", desc: "Allow spoken reminders on this device." },
   { type: "caregiver_sharing", title: "Caregiver sharing consent", desc: "Allow explicit invitations to trusted family members or caregivers." },

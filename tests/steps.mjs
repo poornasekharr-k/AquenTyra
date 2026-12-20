@@ -1,0 +1,35 @@
+import assert from "node:assert/strict";
+import { applyStepChange, canLinkSteps } from "../src/lib/steps.ts";
+import { syntheticWorkspace } from "./fixture.mjs";
+const owner = "sample";
+const day = "2026-12-19";
+const state = syntheticWorkspace(owner,"step-test");
+Object.assign(state.profiles[0], {ageYears:36,ageGroup:"adult"});
+const change = {profileId:owner,day,device:"phone",entry:{source:"health-connect",count:452,updatedAt:day}};
+const read = (s, patch={}) => applyStepChange(s,{...change,...patch},day,owner);
+assert.equal(read(state),state);
+assert.equal(canLinkSteps(state,"other"),false);
+assert.equal(canLinkSteps({...state,mode:"demo"},owner),false);
+const synced = read(state,{connect:true});
+assert.equal(synced.profiles[0].stepDays[day].count,452);
+assert.equal(read(synced),synced);
+assert.equal(read(synced,{device:"second"}),synced);
+assert.equal(read(synced,{day:"2026-12-18"}),synced);
+assert.equal(read(synced,{profileId:"other"}),synced);
+for (const count of [NaN,-1,1.3,Infinity,200001]) assert.equal(read(synced,{entry:{...change.entry,count}}),synced);
+const manual = read(synced,{device:undefined,entry:{source:"manual",count:413,updatedAt:day}});
+assert.equal(read(manual),manual);
+assert.equal(manual.profiles[0].stepDays[day].count,413);
+assert.deepEqual(Object.keys(manual.profiles[0].stepDays),[day]);
+const empty = read(manual,{device:undefined,entry:null});
+assert.deepEqual(empty.profiles[0].stepDays,{});
+const revoked = structuredClone(synced);
+revoked.consents.find(c=>c.consentType==="health_data").granted=false;
+assert.equal(canLinkSteps(revoked,owner),false);
+assert.equal(read(revoked,{connect:true}),revoked);
+for(const fields of [{dateOfBirth:""},{ageGroup:"teen",ageYears:15},{guardianManaged:true},{relationship:"parent"},{privacyConsentGiven:false}]) {
+  const restricted = structuredClone(state);
+  Object.assign(restricted.profiles[0],fields);
+  assert.equal(read(restricted,{connect:true}),restricted);
+}
+console.log("Step snapshot, ownership, age, consent, rollover and fallback tests passed.");

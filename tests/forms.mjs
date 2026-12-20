@@ -29,10 +29,23 @@ export async function checkForms(p, state, fail) {
     assert.equal(sizes.length,5);
     assert(sizes.every(rect=>rect.width>=44 && rect.height>=44 && rect.bottom<=812 && rect.left>=0 && rect.right<=width));
   }
-  await button("More").click();
-  await p.locator(".aq-drawer").getByRole("button",{name:"Install App"}).click();
+  assert.deepEqual(await mobile.locator("a").allTextContents(),["Home","Water","Activity","Medicine","Profile"]);
+  await mobile.getByText("Activity").click();
+  await input("step-count").fill("1000");
+  await button("Save steps").click();
+  await saved(s=>Object.values(s.profiles[0].stepDays??{})[0]?.count===1000);
+  await input("step-count").fill("2345");
+  await button("Save steps").click();
+  await saved(s=>Object.values(s.profiles[0].stepDays)[0].count===2345);
+  assert.equal(Object.keys(state().profiles[0].stepDays).length,1);
+  await p.reload();
+  await p.getByText("Manual entry",{exact:true}).waitFor();
+  await mobile.getByRole("link",{name:"Home"}).click({position:{x:15,y:8}});
+  await p.locator(".today-view .step-ring strong").waitFor();
+  assert.equal((await p.locator(".today-view .step-ring strong").textContent()).replace(/\D/g,""),"2345");
+  await mobile.getByText("Profile").click();
+  await p.locator(".profile-tools").getByRole("button",{name:"Install App"}).click();
   await p.getByRole("button",{name:"Close installation instructions"}).click();
-  await button("Close menu").click();
   await p.setViewportSize({width:1280,height:850});
   await p.locator('aside nav a[href="/water"]').click();
   await input("custom-ml").fill("1");

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import { MobileHome, useCompactLayout } from "@/components/mobile-home";
 import Link from "next/link";
 import {
   Droplets,
@@ -52,6 +53,7 @@ export default function DashboardPage() {
     toast,
   } = useApp();
 
+  const compact = useCompactLayout();
   const [customizeOpen, setCustomizeOpen] = useState(false);
 
   const policy = getAgePolicy(activeProfile.ageGroup);
@@ -154,6 +156,9 @@ export default function DashboardPage() {
   );
 
   const isSimplified = state.accessibility.uiMode === "simplified";
+
+  if (compact) return <MobileHome water={todayWaterMl} minutes={todayActivityMins}
+    kcal={todayEstCalories} taken={medsTakenCount} scheduled={todayDoseSlots.length} />;
 
   const cardToggleItems: { key: keyof DashboardCardPrefs; label: string }[] = [
     { key: "water", label: "Hydration card" },

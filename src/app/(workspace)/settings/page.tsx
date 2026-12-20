@@ -53,10 +53,10 @@ export default function SettingsPage() {
     <div className="space-y-6">
       <div>
         <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-[var(--aq-navy)]">
-          Settings &amp; Accessibility
+          Profile &amp; Settings
         </h1>
         <p className="text-sm text-[var(--aq-muted)] mt-1">
-          Personalize display comfort, language, units, and data export.
+          Manage your details, display and account.
         </p>
       </div>
 
@@ -66,9 +66,7 @@ export default function SettingsPage() {
           <CardTitle className="flex items-center gap-2">
             <Accessibility className="h-5 w-5 text-[#0891b2]" /> Display, Comfort &amp; Accessibility
           </CardTitle>
-          <CardDescription>
-            Adjustable for every age group — never assumes older users need simplified screens.
-          </CardDescription>
+
         </CardHeader>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {[

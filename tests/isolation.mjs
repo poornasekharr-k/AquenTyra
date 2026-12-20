@@ -36,6 +36,9 @@ try {
  const doc = {onboardingCompleted:true,profiles:[{id:"p",dateOfBirth:"1990-01-01",privacyConsentGiven:true,fullName:"Sample"}],
    waterLogs:[{profileId:"p",amountMl:200,note:"private"}],activityLogs:[],medicineSchedules:[],
    consents:["photo_storage","caregiver_sharing"].map(consentType=>({profileId:"p",consentType,granted:true})),caregivers:[]};
+ // Both the device binding and daily totals must remain outside the caregiver view.
+ doc.profiles[0].stepDevice = "synthetic-installation";
+ doc.profiles[0].stepDays = {"2026-12-19":{source:"manual",count:450}};
  const insert = id => db.query("insert into wellness_workspaces(owner_id,body) values ($1,$2)",[id,doc]);
  const update = () => db.query("update wellness_workspaces set body=$1",[doc]);
  await as(a);

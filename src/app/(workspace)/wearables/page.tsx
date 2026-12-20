@@ -1,11 +1,11 @@
 "use client";
 
 import React, { useRef, useState } from "react";
-import { Watch, Upload, Info, CheckCircle2 } from "lucide-react";
+import { Upload, Info, CheckCircle2 } from "lucide-react";
 import { useApp } from "@/lib/store";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
+import Link from "next/link";
 import type { ActivityIntensity, ActivityType } from "@/lib/types";
 
 const VALID_TYPES: ActivityType[] = [
@@ -92,14 +92,14 @@ export default function WearablesPage() {
           Wearables &amp; Data Import
         </h1>
         <p className="text-sm text-[var(--aq-muted)] mt-1">
-          Modular adapter architecture — manual logging and real CSV import today, zero fake wearable syncing.
+          Bring your existing movement records into AQUENTYRA.
         </p>
       </div>
 
       <div className="rounded-2xl border border-cyan-200 dark:border-cyan-900 bg-cyan-50/70 dark:bg-cyan-950/30 p-4 text-xs text-cyan-950 dark:text-cyan-100 flex items-start gap-2.5">
         <Info className="h-4 w-4 shrink-0 mt-0.5 text-[#0891b2]" />
         <span>
-          Live watch connections are unavailable. You can still import activity from a file.
+          For daily steps, open <Link href="/activity" className="font-bold underline">Activity</Link>.
         </span>
       </div>
 
@@ -137,24 +137,6 @@ export default function WearablesPage() {
         </div>
       </Card>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        {[
-          { name: "Apple Health (Export)", status: "Future adapter", desc: "Planned via user-chosen file import when enabled." },
-          { name: "Android Health Connect", status: "Future adapter", desc: "Requires native wrapper & explicit OS permissions." },
-          { name: "Open Fitness CSV", status: "Available now", desc: "Import standard activity CSV files directly in your browser." },
-        ].map((item) => (
-          <Card key={item.name} className="space-y-2">
-            <div className="flex items-center justify-between gap-2">
-              <Watch className="h-5 w-5 text-[#0891b2]" />
-              <Badge variant={item.status === "Available now" ? "teal" : "slate"}>
-                {item.status}
-              </Badge>
-            </div>
-            <h3 className="font-display font-bold text-[var(--aq-navy)]">{item.name}</h3>
-            <p className="text-xs text-[var(--aq-muted)] leading-relaxed">{item.desc}</p>
-          </Card>
-        ))}
-      </div>
     </div>
   );
 }

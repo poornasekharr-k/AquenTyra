@@ -156,7 +156,7 @@ export default function MedicinesPage() {
       <div className="rounded-2xl border border-teal-200 dark:border-teal-900 bg-teal-50/70 dark:bg-teal-950/30 p-4 text-xs text-teal-950 dark:text-teal-100 flex items-start gap-2.5">
         <ShieldCheck className="h-4 w-4 shrink-0 mt-0.5 text-teal-700" />
         <span>
-          AQUENTYRA never suggests changing timing, dosage, or treatment — and never recommends doubling a missed dose. Always contact a doctor or pharmacist if unsure about a missed dose.
+          Follow your prescribed schedule. For missed doses, ask a doctor or pharmacist.
         </span>
       </div>
 
@@ -227,7 +227,7 @@ export default function MedicinesPage() {
                             selected ? prev.filter((d) => d !== idx) : [...prev, idx]
                           )
                         }
-                        className={`h-9 w-9 rounded-xl text-xs font-bold border cursor-pointer ${
+                        className={`h-11 w-11 rounded-xl text-xs font-bold border cursor-pointer ${
                           selected
                             ? "bg-[#0075a3] text-white border-[#0891b2]"
                             : "bg-[var(--aq-surface)] border-[var(--aq-border)] text-[var(--aq-navy)]"

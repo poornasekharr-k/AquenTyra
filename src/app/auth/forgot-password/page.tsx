@@ -83,7 +83,7 @@ export default function ForgotPasswordPage() {
     try {
       const supabase = createClient();
       const { error: resetError } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-        redirectTo: `${window.location.origin}/auth/callback?next=/auth/reset-password`,
+        redirectTo: process.env.NEXT_PUBLIC_NATIVE_BUILD === "1" ? "app.aquentyra.wellness://auth/reset-password" : `${window.location.origin}/auth/callback?next=/auth/reset-password`,
       });
       if (resetError) throw resetError;
       setSent(true);

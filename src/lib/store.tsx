@@ -28,6 +28,7 @@ import type {
 import { createInitialDemoState } from "./demo-data";
 import { calculateAgeYears, getAgeGroup } from "./age-adaptive";
 import { usePathname, useRouter } from "next/navigation";
+import { applyStepChange, type StepChange } from "./steps";
 import { openWorkspace, allowed } from "./cloud";
 import { claimReminderSlot, dueMedicineSlots, dueRefillSlots, sendBrowserNotification, speakReminder } from "./reminders";
 import { createClient, isSupabaseConfigured } from "./supabase/client";
@@ -58,6 +59,7 @@ interface AppContextValue {
   setActiveProfile: (profileId: string) => void;
   setLanguage: (lang: LanguageCode) => void;
   updateAccessibility: (patch: Partial<AccessibilityPreferences>) => void;
+  saveSteps: (change: StepChange) => void;
   updateProfile: (profileId: string, patch: Partial<WellnessProfile>) => void;
   updateDashboardCards: (profileId: string, patch: Partial<DashboardCardPrefs>) => void;
   addProfile: (input: {
@@ -302,6 +304,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }));
   }, []);
 
+  const owner = cloud?.owner;
+  const saveSteps = useCallback((change: StepChange) => {
+    const day = formatDateISO(new Date());
+    setState(prev => applyStepChange(prev, change, day, owner));
+  }, [owner]);
+
   const updateProfile = useCallback((profileId: string, patch: Partial<WellnessProfile>) => {
     setState((prev) => ({
       ...prev,
@@ -313,6 +321,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         return {
           ...p,
           ...patch,
+          ...(ageYears < 18 ? { stepDevice: undefined, stepGoal: undefined } : {}),
           ageYears,
           ageGroup,
         };
@@ -786,6 +795,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             ];
         const revoke = !granted && ["health_data","caregiver_sharing"].includes(consentType);
         return { ...prev, consents: nextConsents,
+          profiles: !granted && consentType === "health_data" ? prev.profiles.map(p =>
+            p.id === prev.activeProfileId ? {...p, stepDevice: undefined} : p) : prev.profiles,
           caregivers: revoke ? prev.caregivers.map(c => c.ownerProfileId === prev.activeProfileId ?
             {...c,status:"revoked" as const,revokedAt:new Date().toISOString()} : c) : prev.caregivers
         };
@@ -855,7 +866,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!hydrated || !privatePage || failure) return;
     const timer = setInterval(() => tick(), 15000);
-    return () => clearInterval(timer);
+    const resume = () => { if (!document.hidden) tick(); };
+    document.addEventListener("visibilitychange", resume);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", resume);
+    };
   }, [hydrated, privatePage, failure]);
 
   const value = useMemo<AppContextValue>(
@@ -873,6 +889,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       setActiveProfile,
       setLanguage,
       updateAccessibility,
+      saveSteps,
       updateProfile,
       updateDashboardCards,
       addProfile,
@@ -912,6 +929,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       setActiveProfile,
       setLanguage,
       updateAccessibility,
+      saveSteps,
       updateProfile,
       updateDashboardCards,
       addProfile,
