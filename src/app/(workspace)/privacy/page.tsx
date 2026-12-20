@@ -11,7 +11,7 @@ const CONSENT_ITEMS: { type: ConsentRecord["consentType"]; title: string; desc: 
   { type: "health_data", title: "Personal wellness tracking", desc: "Save your water, medicine, activity and manual step entries." },
   { type: "photo_storage", title: "Optional water photo storage", desc: "Save compressed bottle photos (with GPS metadata removed) privately." },
   { type: "voice_reminders", title: "Voice reminder playback", desc: "Allow spoken reminders on this device." },
-  { type: "caregiver_sharing", title: "Caregiver sharing consent", desc: "Allow explicit invitations to trusted family members or caregivers." },
+  { type: "caregiver_sharing", title: "Caregiver sharing consent", desc: "New sharing is paused. Withdraw consent to revoke existing access." },
 ];
 
 export default function PrivacyPage() {
@@ -84,7 +84,7 @@ export default function PrivacyPage() {
                   <Badge variant={granted ? "teal" : "slate"}>{granted ? "Granted" : "Withdrawn"}</Badge>
                   <input
                     type="checkbox"
-                    disabled={state.mode === "supabase" && activeProfile.ageYears < 18 && ["photo_storage","caregiver_sharing"].includes(item.type)}
+                    disabled={state.mode === "supabase" && ((item.type === "caregiver_sharing" && !granted) || (activeProfile.ageYears < 18 && item.type==="photo_storage"))}
                     checked={granted}
                     onChange={(e) => {
                       setConsent(item.type, e.target.checked, "Updated in Privacy & Safety center.");

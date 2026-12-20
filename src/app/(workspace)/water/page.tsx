@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { allowed } from "@/lib/cloud";
+import { HydrationProgress } from "@/components/hydration-progress";
 import { useApp } from "@/lib/store";
 import { getAgePolicy } from "@/lib/age-adaptive";
 import { compressAndStripPhoto, formatBytes } from "@/lib/image-utils";
@@ -26,6 +27,51 @@ import { Badge } from "@/components/ui/badge";
 import { Input, Label, Select } from "@/components/ui/input";
 import { WaterBottle } from "@/components/shared/water-bottle";
 import type { WaterLog, WaterPhotoRecord, WellnessProfile } from "@/lib/types";
+
+import { createClient } from "@/lib/supabase/client";
+
+function PrivatePhoto({photo}: {photo: WaterPhotoRecord}) {
+  const container = useRef<HTMLSpanElement>(null);
+  const [source,setSource] = useState(photo.previewDataUrl);
+  const [failed,setFailed] = useState(false);
+  const [retry,setRetry] = useState(0);
+  useEffect(() => {
+    const path = photo.storagePath;
+    if (!path || !container.current) return;
+    let disposed = false;
+    let url = "";
+    async function download(key:string) {
+      try {
+        const {data} = await createClient().storage.from("water-photos").download(key);
+        if (disposed) return;
+        if (!data || !data.type.startsWith("image/")) throw Error();
+        url = URL.createObjectURL(data);
+        setSource(url);
+      } catch {
+        if (!disposed) setFailed(true);
+      }
+    }
+    const observer = new IntersectionObserver(entries=>{
+      if (!disposed && entries.some(entry=>entry.isIntersecting)) {
+        observer.disconnect();
+        void download(path);
+      }
+    },{rootMargin:"600px"});
+    observer.observe(container.current);
+    return () => {
+      disposed=true;
+      observer.disconnect();
+      if(url) URL.revokeObjectURL(url);
+    };
+  },[photo.storagePath,retry]);
+  return <span ref={container} className="block min-h-14">
+    {source ? (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img src={source} alt={photo.type+" water container photo"} className="h-14 w-14 rounded-lg object-cover border border-[var(--aq-border)]"/>
+    ) : failed ? <button type="button" className="underline" onClick={()=>{setFailed(false);setRetry(n=>n+1);}}>Retry photo</button>
+      : <span className="text-sm">Loading photo...</span>}
+  </span>;
+}
 
 export default function WaterPage() {
   const {
@@ -52,7 +98,7 @@ export default function WaterPage() {
   const [goalSource, setGoalSource] = useState<WellnessProfile["waterGoalSource"]>(
     activeProfile.waterGoalSource
   );
-  const [goalMl, setGoalMl] = useState(activeProfile.waterGoalMl ? String(activeProfile.waterGoalMl) : "2000");
+  const [goalMl, setGoalMl] = useState(activeProfile.waterGoalMl ? String(activeProfile.waterGoalMl) : "");
   const [fluidNote, setFluidNote] = useState(activeProfile.fluidRestrictionNote ?? "");
 
   // Photo-supported logging workflow state
@@ -104,11 +150,11 @@ export default function WaterPage() {
   const todayTotalMl = todayLogs.reduce((sum, w) => sum + w.amountMl, 0);
 
   function handleQuickAdd(amountMl: number) {
-    addWaterLog({
+    if (!addWaterLog({
       amountMl,
       source: "quick_add",
       note: activeProfile.guardianManaged ? "Logged by parent/guardian" : undefined,
-    });
+    })) return;
     toast(`Logged +${amountMl} ml`, "Self-reported hydration updated.");
   }
 
@@ -119,11 +165,11 @@ export default function WaterPage() {
       toast("Check quantity", "Enter an amount between 10 ml and 3,000 ml.", "warning");
       return;
     }
-    addWaterLog({
+    if (!addWaterLog({
       amountMl: val,
       source: "custom",
       note: customNote.trim() || undefined,
-    });
+    })) return;
     setCustomNote("");
     toast(`Logged ${val} ml`, "Added to today's hydration log.");
   }
@@ -181,13 +227,13 @@ export default function WaterPage() {
     if (beforePhoto) photos.push({ ...beforePhoto, type: afterPhoto ? "before" : "single", containerCapacityMl: capacity });
     if (afterPhoto) photos.push({ ...afterPhoto, type: "after", containerCapacityMl: capacity });
 
-    addWaterLog({
+    if (!addWaterLog({
       amountMl: amount,
       source: photos.length > 0 ? "photo_supported" : "custom",
       containerCapacityMl: capacity,
       note: photoNote.trim() || undefined,
       photos,
-    });
+    })) return;
     setBeforePhoto(null);
     setAfterPhoto(null);
     setPhotoNote("");
@@ -204,7 +250,9 @@ export default function WaterPage() {
   function saveGoal(e: React.FormEvent) {
     e.preventDefault();
     const nextMl =
-      goalSource === "not_set" ? null : Math.max(100, Math.min(6000, Math.round(Number(goalMl) || 1500)));
+      goalSource === "not_set" ? null : Number(goalMl);
+    if (nextMl !== null && (!Number.isInteger(nextMl) || nextMl < 100 || nextMl > 6000))
+      return toast("Check your goal","Enter 100 to 6,000 ml or choose no target.","warning");
     updateProfile(activeProfile.id, {
       waterGoalSource: goalSource,
       waterGoalMl: nextMl,
@@ -313,6 +361,7 @@ export default function WaterPage() {
       {/* Main tracker grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <Card className="lg:col-span-5 flex flex-col items-center text-center justify-center py-7">
+          <HydrationProgress amount={todayTotalMl} goal={activeProfile.waterGoalMl} limit={activeProfile.waterGoalSource==="doctor_advised" || !!activeProfile.fluidRestrictionNote}/>
           <WaterBottle currentMl={todayTotalMl} goalMl={activeProfile.waterGoalMl} />
           <p className="font-display text-3xl font-extrabold text-[var(--aq-navy)] mt-4 tabular-nums">
             {todayTotalMl} ml
@@ -334,7 +383,7 @@ export default function WaterPage() {
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-            {[150, 250, 350, 500].map((amt) => (
+            {[100, 200, 250, 500].map((amt) => (
               <Button
                 key={amt}
                 variant="secondary"
@@ -608,7 +657,7 @@ export default function WaterPage() {
                     <div className="min-w-0 space-y-1">
                       <div className="flex items-center gap-2 flex-wrap">
                         {isEditing ? (
-                          <div className="flex items-center gap-2">
+                          <div className="flex flex-wrap items-center gap-2">
                             <Input
                               type="number"
                               min={10}
@@ -663,12 +712,13 @@ export default function WaterPage() {
                         <div className="flex gap-2 pt-1 flex-wrap">
                           {log.photos.map((ph) => (
                             <div key={ph.id} className="relative group">
-                              {/* eslint-disable-next-line @next/next/no-img-element */}
-                              <img
-                                src={ph.previewDataUrl}
-                                alt={`${ph.type} water container evidence`}
-                                className="h-14 w-14 rounded-lg object-cover border border-[var(--aq-border)]"
-                              />
+                              <PrivatePhoto photo={ph}/>
+                              <button type="button" className="text-sm underline" aria-label={"Remove "+ph.type+" photo"}
+                                onClick={()=>{
+                                  if (!confirm("Remove this photo and keep the water entry?")) return;
+                                  const photos = log.photos?.filter(item => item.id !== ph.id) ?? [];
+                                  updateWaterLog(log.id,{photos,source:photos.length ? "photo_supported" : "custom"});
+                                }}>Remove</button>
                               <span className="block text-[10px] text-center text-[var(--aq-muted)] capitalize">
                                 {ph.type}
                               </span>

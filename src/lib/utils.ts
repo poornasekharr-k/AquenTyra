@@ -90,13 +90,13 @@ export function wellnessSummary(
     const day = new Date(today + "T00:00:00");
     day.setDate(day.getDate() + index + 1 - days);
     const date = formatDateISO(day);
-    return { date, label: formatShortDate(date), waterMl: 0, activityMin: 0, estKcal: 0 };
+    return { date, label: formatShortDate(date), waterMl: 0, waterEntries: 0, activityMin: 0, estKcal: 0 };
   });
   const byDay = new Map(series.map(row => [row.date, row]));
   for (const log of state.waterLogs) {
     if (log.profileId !== profileId) continue;
     const row = byDay.get(formatDateISO(new Date(log.loggedAt)));
-    if (row) row.waterMl += log.amountMl;
+    if (row) { row.waterMl += log.amountMl; row.waterEntries++; }
   }
   for (const log of state.activityLogs) {
     if (log.profileId !== profileId) continue;

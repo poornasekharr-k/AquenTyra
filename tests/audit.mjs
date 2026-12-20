@@ -2,7 +2,7 @@
 import sharp from "sharp";
 import {createRequire} from "node:module";
 import {parseEnv} from "node:util";
-import {readFileSync} from "node:fs";
+import {mkdirSync,readFileSync} from "node:fs";
 
 
 
@@ -49,7 +49,7 @@ try {
     const workspace=r.request().url().includes("wellness_workspaces");
     if(workspace && r.request().method()==="GET"){
       const owner=new URL(r.request().url()).searchParams.get("owner_id")?.slice(3);
-      body.waterLogs[0].photos=[{id:"sample",storagePath:owner+"/sample/synthetic.jpg"}];
+      body.waterLogs[0].photos=[{id:"sample",type:"single",storagePath:owner+"/sample/synthetic.jpg"}];
     }
     return r.fulfill({headers,json:workspace?(r.request().method()==="GET"?[{body,revision:crypto.randomUUID()}]:{revision:crypto.randomUUID()}):[]});
   });
@@ -65,6 +65,14 @@ try {
     await page.locator("main h1").first().waitFor();
     await page.evaluate(()=>document.fonts.ready);
     await page.waitForTimeout(route ? 350 : 1500);
+    if(route==="dashboard")assert(!observed.has("storage"));
+    if(route==="water"){
+      const photo=page.locator('img[alt$="water container photo"]').first();
+      await page.getByRole("button",{name:/Remove .* photo/}).first().scrollIntoViewIfNeeded();
+      await photo.waitFor();
+      assert(await photo.evaluate(async img=>{await img.decode();return img.naturalWidth===16}));
+      await page.evaluate(()=>window.scrollTo({top:0,behavior:"instant"}));
+    }
     await page.addScriptTag({path:axe});
     const result=await page.evaluate(async()=>{
       const report=await window.axe.run(document.body,{runOnly:{type:"tag",values:["wcag2a","wcag2aa","wcag21a","wcag21aa"]}});
@@ -73,10 +81,16 @@ try {
     });
     if(result.violations.length)process.exitCode=1;
     console.log(route||"home",result.time,JSON.stringify(result.violations));
-    for(const width of [320,768,1440]){
+    for(const width of [320,375,390,430,768,1024,1440]){
       await page.setViewportSize({width,height:850});
       await page.waitForTimeout(100);
-      if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1))console.log("overflow",route,width);
+      if(process.argv.includes("--screens") && ["","dashboard","water"].includes(route) && [390,1440].includes(width)){
+        if(route)assert(await page.getByText(/Mira/).count()>0);
+        await page.waitForTimeout(500);
+        mkdirSync("docs/screenshots",{recursive:true});
+        await sharp(await page.screenshot()).resize(Math.min(width,1280)).jpeg({quality:90}).toFile("docs/screenshots/"+(route||"landing")+"-"+width+".jpg");
+      }
+      if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1)){console.log("overflow",route,width);process.exitCode=1;}
     }
   }
   for(const route of ["","offline","auth/login","auth/register","auth/forgot-password","auth/reset-password"])await audit(route);

@@ -51,7 +51,7 @@ export function BrandLogo({ className, showTagline = false, size = "md" }: Brand
         </span>
         {showTagline && (
           <span className="text-[11px] font-medium text-[var(--aq-muted)]">
-            Small Habits. Healthier Days.
+            Every Drop Counts.
           </span>
         )}
       </span>

@@ -36,7 +36,7 @@ export async function testProfile(account) {
     await button("Next").click();
     await p.locator("#ob-w-kg").fill("68");
     await p.locator("#ob-h-cm").fill("172");
-    for(let i=0;i<3;i++)await button("Next").click();
+    for(let i=0;i<2;i++)await button("Next").click();
     await p.locator('input[type="checkbox"]').first().check();
     const [response]=await Promise.all([
       p.waitForResponse(r=>r.request().method()==="PATCH" && r.url().includes("/rest/v1/wellness_workspaces")),

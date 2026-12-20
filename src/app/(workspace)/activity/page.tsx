@@ -27,12 +27,14 @@ const movementIcons = {
   swimming:Waves, sports:Trophy, dancing:Music, movement:Move, other:CircleEllipsis
 };
 export default function ActivityPage() {
-  const { state, activeProfile, todayISO, addActivityLog, deleteActivityLog, toast } = useApp();
+  const { state, activeProfile, todayISO, addActivityLog, updateActivityLog, deleteActivityLog, toast } = useApp();
   const policy = getAgePolicy(activeProfile.ageGroup);
 
   const [type, setType] = useState<ActivityType>("walking");
   const [duration, setDuration] = useState("30");
   const [intensity, setIntensity] = useState<ActivityIntensity>("moderate");
+  const [distance, setDistance] = useState("");
+  const [editing, setEditing] = useState<string>();
   const [notes, setNotes] = useState("");
   const [estWeight, setEstWeight] = useState(
     activeProfile.weightKg ? String(activeProfile.weightKg) : ""
@@ -75,16 +77,24 @@ export default function ActivityPage() {
       toast("Check duration", "Enter between 1 and 720 minutes.", "warning");
       return;
     }
-    addActivityLog({
+    if (distance && !(Number(distance)>0 && Number(distance)<=1000)) {
+      toast("Check distance","Enter a distance up to 1,000 km or leave it blank.","warning");
+      return;
+    }
+    const values = {
+      distanceKm: distance ? Number(distance) : undefined,
       type,
       durationMinutes: mins,
       intensity,
-      performedAt: new Date().toISOString(),
+
       notes: notes.trim() || undefined,
       estimatedCalories: previewEstimate ? previewEstimate.estimatedKcal : null,
       metValue: previewEstimate ? previewEstimate.metValue : null,
-      source: "manual",
-    });
+    };
+    if (editing) updateActivityLog(editing,values);
+    else addActivityLog({...values,source:"manual",performedAt:new Date().toISOString()});
+    setEditing(undefined);
+    setDistance("");
     setNotes("");
     toast("Activity saved", `${ACTIVITY_META[type].label} · ${mins} min recorded.`);
   }
@@ -177,6 +187,11 @@ export default function ActivityPage() {
                 aria-pressed={duration===String(mins)} onClick={()=>setDuration(String(mins))}>{mins} min</button>)}
             </div>
             <div>
+              <Label htmlFor="act-distance">Distance in km (optional)</Label>
+              <Input id="act-distance" min={0.01} max={1000} step="0.01" type="number" inputMode="decimal"
+                value={distance} onChange={e=>setDistance(e.target.value)}/>
+            </div>
+            <div>
               <Label htmlFor="act-notes">Notes (optional)</Label>
               <Input
                 id="act-notes"
@@ -187,8 +202,9 @@ export default function ActivityPage() {
             </div>
 
             <Button type="submit">
-              <Plus className="h-4 w-4" /> Save Activity
+              <Plus className="h-4 w-4" /> {editing ? "Update Activity" : "Save Activity"}
             </Button>
+            {editing && <Button type="button" variant="ghost" onClick={()=>{setEditing(undefined);setDistance("");setNotes("");}}>Cancel edit</Button>}
           </form>
         </Card>
 
@@ -311,7 +327,8 @@ export default function ActivityPage() {
                       <span className="font-bold text-[var(--aq-navy)]">
                         {ACTIVITY_META[a.type].label}
                       </span>
-                      <Badge variant="default">{a.durationMinutes} min</Badge>
+                      {a.distanceKm && <Badge variant="slate">{a.distanceKm} km</Badge>}
+                    <Badge variant="default">{a.durationMinutes} min</Badge>
                       <Badge variant="slate" className="capitalize">{a.intensity}</Badge>
                       {policy.allowCalorieEstimate && a.estimatedCalories ? (
                         <Badge variant="amber">~{a.estimatedCalories} kcal est.</Badge>
@@ -323,6 +340,12 @@ export default function ActivityPage() {
                     </p>
                   </div>
                 </div>
+                <Button size="sm" variant="outline" aria-label="Edit activity entry" onClick={()=>{
+                  setType(a.type); setDuration(String(a.durationMinutes)); setIntensity(a.intensity);
+                  setNotes(a.notes ?? ""); setDistance(a.distanceKm ? String(a.distanceKm) : "");
+                  setEditing(a.id);
+                  document.getElementById("act-dur")?.focus();
+                }}>Edit</Button>
                 <Button
                   size="icon"
                   variant="ghost"

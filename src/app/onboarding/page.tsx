@@ -17,7 +17,6 @@ import type { LanguageCode, WellnessProfile } from "@/lib/types";
 const STEPS = [
   "About You",
   "Body Measurements (Optional)",
-  "Health Context (Optional)",
   "Goals & Hydration",
   "Consent & Finish",
 ];
@@ -33,8 +32,6 @@ export default function OnboardingPage() {
   const [units, setUnits] = useState<"metric" | "imperial">(activeProfile.preferredUnits);
   const [heightCm, setHeightCm] = useState<string>(activeProfile.heightCm ? String(activeProfile.heightCm) : "");
   const [weightKg, setWeightKg] = useState<string>(activeProfile.weightKg ? String(activeProfile.weightKg) : "");
-  const [conditions, setConditions] = useState(activeProfile.healthConditions.join(", "));
-  const [allergies, setAllergies] = useState(activeProfile.allergies.join(", "));
   const [goals, setGoals] = useState(activeProfile.wellnessGoals.join(", "));
   const [reminderTime, setReminderTime] = useState(activeProfile.preferredReminderTimes[0] ?? "08:30");
   const [waterGoalSource, setWaterGoalSource] = useState<WellnessProfile["waterGoalSource"]>(
@@ -53,6 +50,7 @@ export default function OnboardingPage() {
   const imperialWeight = weightKg ? kgToLbs(Number(weightKg)) : "";
 
   function finish() {
+    if (state.mode === "supabase" && previewAge < 18) return toast("Adults only","Accounts are limited to people aged 18 or older.","warning");
     if (!dob || dob > todayISO || !fullName.trim()) return toast("Enter a name and valid birth date", undefined, "warning");
     if ((heightCm && !(Number(heightCm)>=40 && Number(heightCm)<=260)) ||
         (weightKg && !(Number(weightKg)>=2 && Number(weightKg)<=350))) {
@@ -79,14 +77,6 @@ export default function OnboardingPage() {
       preferredUnits: units,
       heightCm: heightCm ? Number(heightCm) : undefined,
       weightKg: weightKg ? Number(weightKg) : undefined,
-      healthConditions: conditions
-        .split(",")
-        .map((s) => s.trim())
-        .filter(Boolean),
-      allergies: allergies
-        .split(",")
-        .map((s) => s.trim())
-        .filter(Boolean),
       wellnessGoals: goals
         .split(",")
         .map((s) => s.trim())
@@ -143,7 +133,7 @@ export default function OnboardingPage() {
                   Let&apos;s personalize your wellness space
                 </h1>
                 <p className="text-sm text-[var(--aq-muted)] mt-1">
-                  We adapt features thoughtfully for every age group — never restricting older users or pressuring younger ones.
+                  Your birth date confirms you are at least 18. Use a preferred name if you like.
                 </p>
               </div>
               <div>
@@ -303,40 +293,6 @@ export default function OnboardingPage() {
             <div className="space-y-4">
               <div>
                 <h2 className="font-display text-2xl font-bold text-[var(--aq-navy)]">
-                  Optional health notes
-                </h2>
-                <p className="text-sm text-[var(--aq-muted)] mt-1">
-                  Why we ask: helps you keep personal context handy when organizing routines or printing a summary for your doctor. You may skip this completely.
-                </p>
-              </div>
-              <div>
-                <Label htmlFor="ob-cond">Health conditions (optional, comma-separated)</Label>
-                <Input
-                  id="ob-cond"
-                  value={conditions}
-                  onChange={(e) => setConditions(e.target.value)}
-                  placeholder="Leave blank if you prefer not to share"
-                />
-              </div>
-              <div>
-                <Label htmlFor="ob-all">Allergies (optional, comma-separated)</Label>
-                <Input
-                  id="ob-all"
-                  value={allergies}
-                  onChange={(e) => setAllergies(e.target.value)}
-                  placeholder="e.g. Pollen, Penicillin"
-                />
-              </div>
-              <Button variant="ghost" size="sm" onClick={() => setStep(3)}>
-                Skip optional health info →
-              </Button>
-            </div>
-          )}
-
-          {step === 3 && (
-            <div className="space-y-4">
-              <div>
-                <h2 className="font-display text-2xl font-bold text-[var(--aq-navy)]">
                   Your goals &amp; hydration preference
                 </h2>
                 <p className="text-sm text-[var(--aq-muted)] mt-1">
@@ -405,7 +361,7 @@ export default function OnboardingPage() {
             </div>
           )}
 
-          {step === 4 && (
+          {step === 3 && (
             <div className="space-y-4">
               <div className="flex items-center gap-3">
                 <div className="h-11 w-11 rounded-2xl bg-teal-100 text-teal-800 flex items-center justify-center">
@@ -431,7 +387,7 @@ export default function OnboardingPage() {
                   className="mt-0.5 h-4 w-4 accent-[#0891b2]"
                 />
                 <span className="text-sm text-[var(--aq-fg)]">
-                  I consent to storing the wellness information I choose to enter. I can edit, export, withdraw consent, or delete my records anytime.
+                  I consent to storing the wellness information I choose to enter. I can edit or export records, withdraw consent or request deletion.
                 </span>
               </label>
 
@@ -461,7 +417,16 @@ export default function OnboardingPage() {
             </Button>
 
             {step < STEPS.length - 1 ? (
-              <Button onClick={() => setStep((s) => s + 1)}>
+              <Button onClick={() => {
+                if (step === 0 && (!fullName.trim() || !dob || dob > todayISO || !Number.isFinite(Date.parse(dob))))
+                  return toast("Enter your preferred name and birth date",undefined,"warning");
+                if (step === 0 && state.mode === "supabase" && previewAge < 18)
+                  return toast("Adults only","You must be at least 18 to set up a profile.","warning");
+                if (step === 2 && waterGoalSource !== "not_set" && (!Number.isInteger(Number(waterGoalMl)) ||
+                    Number(waterGoalMl)<100 || Number(waterGoalMl)>6000))
+                  return toast("Check your water goal","Enter 100 to 6,000 ml or select no target.","warning");
+                setStep(s=>s+1);
+              }}>
                 Next <ArrowRight className="h-4 w-4" />
               </Button>
             ) : (

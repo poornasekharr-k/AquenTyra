@@ -1,141 +1,98 @@
-# AQUENTYRA — Your Personal Wellness Companion
+# AQUENTYRA
 
-[Open the live AQUENTYRA website](https://aquentyra-synthetic-demo.vercel.app)
+**Every Drop Counts.** Small Habits. Healthier Lives.
 
-The public demo runs entirely on synthetic examples. Account access and real health records remain separate while security testing continues.
+AQUENTYRA helps adults answer two everyday questions. How much water have I logged today? How does that compare with my own goal? A quick entry updates a water bottle and a readable total. The same account keeps activity and medicine records alongside hydration history.
 
-**Tagline:** *"Small Habits. Healthier Days."*
+**Release status** &middot; The [production address](https://aquen-tyra-qavr.vercel.app/) is access-restricted. Public launch is pending [hosted security verification](docs/RELEASE_STATUS.md). Use synthetic records only during testing.
 
-AQUENTYRA is an open-source, free-tier-friendly personal and family wellness web application built with Next.js App Router, React, TypeScript, Tailwind CSS, Recharts, Lucide React, and Supabase. It helps people across every age group (children via guardian-managed profiles, teenagers, adults, and older adults) organize hydration, medicine schedules, refills, everyday movement, and calm reminders.
+![AQUENTYRA landing page on desktop](docs/screenshots/landing-1440.jpg)
 
-> **Medical Disclaimer:** AQUENTYRA helps you organize and track your wellness routines. It does not provide medical diagnosis, prescriptions or treatment and is not a substitute for professional medical advice.
+## A daily routine
 
----
+1. Create an account, verify your email and choose a display name. Confirm adult eligibility and privacy preferences. Height, weight and hydration targets are optional.
+2. Log 100, 200, 250 or 500 ml in one tap or enter a custom amount. Review the local day's progress, correct entries or remove them. Optional photos document what the user submitted. They cannot verify consumption or measure volume.
+3. Set a first water check-in, interval and quiet hours. Manage medicine times, stock, refill reminders, snooze and dose history.
+4. Record steps manually and log workouts with duration and optional distance. Adults can opt into calorie estimates. The website does not read native health sensors.
+5. Compare weekly and monthly records and download CSV reports. Review consent, export personal information and request account deletion in settings.
 
-## Features Built
+## Screenshots
 
-- **Modern Consumer Wellness Landing Page (`/`)** with custom editorial imagery, interactive live dashboard preview, family wellness introduction, privacy & safety boundaries, and FAQ accordion.
-- **Age-Adaptive Experience**:
-  - **Children (0–12)**: Guardian-managed profiles, simple check-ins, no calorie tracking, no automatic hydration prescriptions.
-  - **Teenagers (13–17)**: Habit-focused dashboard, joyful activity duration, hydration logging, parental consent gate, no weight-loss or appearance goals.
-  - **Adults (18–59)**: Complete dashboard with water, medicines, activity, and optional MET-based energy estimates (clearly labeled as estimates).
-  - **Senior Citizens (60+)**: Adjustable optional simplified mode, large text & buttons, voice reminders, refill tracking, and caregiver assistance.
-- **Advanced Water Tracker with Photo-Supported Logging (`/water`)**:
-  - Animated water bottle visualization, quick-add buttons, custom ml input, edit/delete history, user-defined or doctor-advised target (fluid restrictions override other settings).
-  - Optional camera/gallery photo attachments with **client-side canvas compression and automatic EXIF/GPS metadata removal**. Photos are strictly supporting evidence for self-reported logs — never AI-verified proof.
-- **Medicine Reminders & Refill Tracker (`/medicines`)**:
-  - Flexible daily/weekday/as-needed schedules, multi-time reminders, status tracking (`taken`, `pending`, `skipped`, `missed`, `snoozed`), automatic stock deduction on taken doses, low-stock threshold alerts, manual refill logs.
-- **Physical Activity Tracker (`/activity`)**:
-  - 10 activity types, duration/intensity/notes, 7-day trend chart, and optional adult-only MET-based calorie expenditure estimator (Ainsworth et al., 2011).
-- **Family Wellness Profiles (`/family`)**: Strictly separated records per family member, guardian consent confirmation for minors, instant profile switching, and dependent profile deletion.
-- **Caregiver Mode (`/caregivers`)**: Explicit invitations, granular permissions, access history, and instant revocation.
-- **Smart Reminders & Notifications (`/reminders`)**: Real Browser Notification API & Web Speech API voice reminder testing, quiet hours, snooze duration, timezone display, privacy-safe phrasing by default, and honest limitation notices.
-- **Analytics & Printable Weekly Reports (`/analytics`)**: 7/14/30-day interactive Recharts trends, CSV export, printable layout, and clear self-reported vs clinical labels.
-- **Daily steps** in Activity are entered manually from a phone or watch. Saving a new total replaces the previous entry for that day. CSV import remains available under Profile.
-- **Multilingual Support**: English (`en`), Telugu (`te`), and Hindi (`hi`) via centralized dictionary (`src/lib/i18n.ts`). Medicine names and doctor instructions are never auto-translated.
-- **Accessibility**: Dark mode, large text, high contrast, reduced motion, simplified mode, skip-to-content link, keyboard focus rings, and screen-reader labels.
-- **Progressive Web App (PWA)**: Web App Manifest (`src/app/manifest.ts`), safe static-shell service worker (`public/sw.js` that never caches health records or private photos), online/offline indicator, and friendly `/offline` page.
+These are Chrome captures of the application using a synthetic profile and intercepted workspace responses. The landing page preview uses labeled examples.
 
----
+| Welcome | Home | Water |
+| --- | --- | --- |
+| ![Mobile landing page](docs/screenshots/landing-390.jpg) | ![Mobile dashboard](docs/screenshots/dashboard-390.jpg) | ![Quick water entry](docs/screenshots/water-390.jpg) |
 
-## Installing AQUENTYRA
+[Desktop dashboard](docs/screenshots/dashboard-1440.jpg) &middot; [Desktop water log](docs/screenshots/water-1440.jpg)
 
-AQUENTYRA runs in a browser and can be installed as a Progressive Web App. The installed demo keeps the same sample-only restrictions.
+## How it works
 
-Choose **Install App** from the landing page menu, dashboard sidebar or **Profile** on mobile. Install from a secure HTTPS origin or localhost. A development computer's localhost address is not accessible as localhost on a phone.
+| Layer | Implementation |
+| --- | --- |
+| Browser | Next.js App Router, React, TypeScript, Tailwind CSS, Lucide and Recharts |
+| Sessions | Supabase Auth, PKCE email callbacks, session cookies and Next.js route protection |
+| Records | Supabase PostgreSQL with owner RLS and revision-checked workspace writes |
+| Images | Browser canvas compression, authenticated private Storage reads and temporary object URLs |
+| API | Next.js route handlers and Zod validation for water requests |
+| Installation | Manifest, standalone display, home screen icons and a service worker with a connection-error page |
 
-- Android phones and tablets can use the Chrome install prompt or browser menu.
-- On iPhone or iPad use Safari, Share, Add to Home Screen, then Add. Enable Open as Web App if available.
-- On desktop use Chrome or Edge installation controls, or Add to Dock in supported versions of Safari.
+The active data path uses one versioned workspace per owner. It holds profiles, consent, logs, medicine events, reminders and preferences. Photo files live separately. The original relational tables remain in place. See [architecture](docs/ARCHITECTURE.md) and [privacy controls](docs/SECURITY_AND_PRIVACY.md).
 
-The public demo opens the interactive sample. The full application opens the dashboard or sign-in screen. An internet connection is required for account data. The offline screen does not queue edits. Reminders run in an open workspace and may be delayed in background tabs. Installation does not enable scheduled push delivery.
+## Local setup
 
-After a production build, run `node tests/pwa.mjs` with local Chrome and Playwright Core available. The test starts a temporary loopback server on port 3197, checks installability, touch layouts, the offline fallback and Cache Storage, then closes the server.
-
-## Static sample for public review
-
-Run `npm.cmd run build:demo` from the project root. This builds a separate, allowlisted static export in a temporary directory using the locked dependencies. Run `node tests/demo.mjs` with Playwright Core and Chrome to test the export. The generated directory path is recorded in `.next/cache/verified-demo-path.txt`.
-
-Only the verified static **out** directory belongs in the isolated demo project. Do not attach Git, credentials, Supabase variables or account routes. The sample controls use in-memory state and reset on refresh. The landing-page sample flag by itself does not isolate the application. The full Next.js app without Supabase still uses local browser storage and is unsuitable for this fallback.
-
-Keep the full app and repository restricted until hosted cross-account access, photo isolation, caregiver revocation and password recovery pass. No private configuration belongs in Git, including in earlier revisions.
-
-## Storage modes
-
-- **Without `.env.local` configured (Demo Mode):** Uses clearly labeled **synthetic sample data** stored locally in your browser (`localStorage`). No real passwords or health data leave your device. Auth pages honestly explain that real authentication activates once Supabase is connected.
-- **With `.env.local` configured (Supabase Mode):** Uses real Supabase Authentication, PostgreSQL with Row-Level Security (migrations 0001 and 0002), and a private `water-photos` Storage bucket.
-
----
-
-## Quick start on Windows
-
-Use Node.js 26 with npm (the tested local runtime). From the repository root in PowerShell, start with synthetic demo data or configure Supabase below before starting the server. A fresh clone contains no environment files.
+Use Node.js 24, npm, Git and a dedicated Supabase test project with email verification enabled. Use the Windows commands below or omit the .cmd suffix on other platforms.
 
 ```powershell
-# 1. Restore the locked dependencies in a fresh clone
+git clone https://github.com/poornasekharr-k/AquenTyra.git
+Set-Location AquenTyra
 npm.cmd ci
-
-# 2. Run development server
-npm.cmd run dev
-
-# 3. Open in your browser
-# http://localhost:3000
 ```
 
-### Quality Checks
+Create an ignored `.env.local` in the repository root. Supply your own project URL and public publishable key. Both are browser configuration. Never substitute a secret or service-role key.
+
+```dotenv
+NEXT_PUBLIC_SUPABASE_URL=
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=
+```
+
+For a new isolated database only, apply the numbered files in [supabase/migrations](supabase/migrations) in order. On an existing project, inspect [workspace checks](supabase/check_workspace.sql) first and apply only missing migrations. Read the [release procedure](docs/RELEASE_STATUS.md) before changing hosted access. Leave the photo bucket private.
+
+Allow both local email callbacks in Supabase Auth. Use the same browser for the request and returned email link.
+
+- `http://localhost:3000/auth/callback?next=/onboarding`
+- `http://localhost:3000/auth/callback?next=/auth/reset-password`
+
+```powershell
+npm.cmd run dev
+```
+
+Open [localhost](http://localhost:3000). A configured account starts with empty logs. The independent sample build is excluded from the release workflow.
+
+## Verification
 
 ```powershell
 npx.cmd tsc --noEmit
 npm.cmd run lint
-npm.cmd run build
 node tests/wellness.mjs
+node tests/steps.mjs
+node tests/pwa-notifications.mjs
+npm.cmd audit --omit=dev
+npm.cmd run build
+npm.cmd run start -- -H 127.0.0.1 -p 3000
 ```
 
----
+The optional integration suite uses Chrome, playwright-core, axe-core and @electric-sql/pglite. Install those test packages separately with `npm.cmd install --no-save --package-lock=false playwright-core axe-core @electric-sql/pglite`. See [test prerequisites and release gates](docs/RELEASE_STATUS.md). Keep account credentials out of the build environment.
 
-## Supabase setup
+## Install the web app
 
-1. Create a free account & project at [supabase.com](https://supabase.com) (free tier requires no paid plan).
-2. In Supabase **SQL Editor**, run the entire file [`supabase/migrations/0001_initial_schema.sql`](./supabase/migrations/0001_initial_schema.sql).
-3. Run [0002_workspace.sql](./supabase/migrations/0002_workspace.sql) once after 0001. Skip 0001 if it was already applied. Add these URLs to Authentication > URL Configuration > Redirect URLs for local testing.
-   - `http://localhost:3000/auth/callback?next=/onboarding`
-   - `http://localhost:3000/auth/callback?next=/auth/reset-password`
-4. If both migrations are already applied, skip the migration steps. Run [check_workspace.sql](./supabase/check_workspace.sql) in the SQL Editor to inspect the configuration. Migration 0002 replaces the original photo policies with three workspace policies. Keep the bucket private, RLS enabled and email verification on. Create `.env.local` at the repository root if missing and replace both placeholders locally.
-   ```env
-   NEXT_PUBLIC_SUPABASE_URL=https://YOUR_PROJECT_ID.supabase.co
-   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_REPLACE_ME
-   ```
-   > **Security warning:** Never put `SUPABASE_SERVICE_ROLE_KEY` in `.env.local` or any `NEXT_PUBLIC_*` variable.
-5. Restart `npm.cmd run dev`. Open confirmation and recovery links in the browser that requested them.
+Open the HTTPS site after release and choose **Install App**. On Android use Chrome's menu and select **Install app** or **Add to Home screen**. On iPhone or iPad use Safari, **Share**, **Add to Home Screen**, then **Add**. On desktop use the browser's install option where available.
 
-### Cloud implementation and local checks
+## Limits and next steps
 
-The dashboard and water API use one versioned JSONB document per owner in wellness_workspaces (8 MB limit). Migration 0002 leaves earlier normalized records in place and does not import them or local demo data. Photos are separate private objects. Allow photo storage or caregiver access in Privacy first. The caregiver supplies their confirmed email and account code from Caregivers. Sharing is read-only and limited to selected summaries. Revocation takes effect on save and open views refresh every 30 seconds.
+- Records require a connection. Closing the app stops timers and background tabs can miss alerts. Browser permissions, power saving and OS settings affect delivery. Keep an independent alarm for important reminders.
+- Goals are personal. Calorie values are estimates. AQUENTYRA provides a record of user entries and offers no medical diagnosis, dose advice or emergency monitoring.
+- New family profiles and sharing are paused in the hosted UI. Backend enforcement requires migration 0003. Account deletion requests need administrator follow-up.
+- Future work includes verified invitation acceptance, independent privacy review, physical-device testing and more granular storage for long histories.
 
-Medicine notifications run for the active profile in an open workspace using device time. Enable medicine notifications in Reminders. Cloud saves require a connection. Wait for Saving to clear before signing out. A concurrent edit requires reload.
-
-Run the isolated policy test with these PowerShell commands. It uses simulated auth identities and storage metadata, with no hosted requests.
-
-```powershell
-npm.cmd install --prefix "$env:TEMP\aq-dbtest" @electric-sql/pglite --ignore-scripts --no-audit --no-fund
-$env:NODE_PATH="$env:TEMP\aq-dbtest\node_modules"
-node tests/isolation.mjs
-```
-
-For hosted verification use two separate synthetic accounts in different browser profiles. Check that B cannot read A's workspace or private object through the authenticated API. Grant only water access to B, verify that notes, photos and medicines stay private, then revoke and refresh. Use synthetic data until all hosted checks pass.
-
----
-
-## Backup scope and known limitations
-
-- Git preserves application source, static assets, migrations and reusable synthetic tests. Hosted records, uploaded photos, authentication accounts, browser storage and local configuration require separate handling. Never commit database dumps, credentials or exported wellness reports.
-- Hosted tests may send email or temporarily write records. Use a dedicated test project and two confirmed synthetic accounts. Set `AQ_TEST_A_EMAIL`, `AQ_TEST_A_PASSWORD`, `AQ_TEST_B_EMAIL` and `AQ_TEST_B_PASSWORD` only in the ignored `.env.test.local`. Browser tests also need local Chrome and optional Playwright Core and axe-core packages.
-- Account B sign-in, live password recovery, hosted two-account isolation and caregiver revocation still need confirmation. If Supabase limits email requests, wait before retrying. Local policy tests alone cannot verify hosted configuration.
-- Reminders depend on browser permissions and an active workspace. Background delivery and physical-device accessibility remain unverified. Use synthetic records until testing is complete.
-
----
-
-## Additional Documentation
-
-- [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) — Folder layout, data flow, and database schema overview.
-- [`docs/SECURITY_AND_PRIVACY.md`](./docs/SECURITY_AND_PRIVACY.md) — Privacy-by-design controls, RLS model, known limitations, and testing checklist.
+**Developer** &middot; Poorna Sekhar, SRM University-AP

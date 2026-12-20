@@ -20,11 +20,19 @@ const plusJakartaSans = Plus_Jakarta_Sans({
 
 export const metadata: Metadata = {
   title: {
-    default: "AQUENTYRA — Your Personal Wellness Companion",
+    default: "AQUENTYRA — Every Drop Counts.",
     template: "%s | AQUENTYRA",
   },
   description:
-    "Small Habits. Healthier Days. An all-in-one personal and family wellness companion for hydration, medicine schedules, physical activity, and calm daily routines across every age group.",
+    "Record water intake, set your own hydration goal and review activity and medicine routines. Small Habits. Healthier Lives.",
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SAMPLE_ONLY === "true"
+    ? "https://aquentyra-synthetic-demo.vercel.app" : "https://aquen-tyra-qavr.vercel.app"),
+  openGraph: {
+    title: "AQUENTYRA | Every Drop Counts.",
+    description: "Stay hydrated with daily water logs, personal goals and gentle reminders.",
+    type: "website",
+    images: [{url:"/images/hero-wellness.jpg",alt:"AQUENTYRA hydration and wellness"}],
+  },
   applicationName: "AQUENTYRA",
   icons: { apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180" }] },
   appleWebApp: {

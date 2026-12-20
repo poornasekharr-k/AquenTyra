@@ -1,11 +1,12 @@
 "use client";
 
 import React, { useState } from "react";
+import { PasswordInput } from "@/components/ui/password-input";
 import Link from "next/link";
 import { BrandLogo } from "@/components/shared/brand-logo";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Input, Label } from "@/components/ui/input";
+import { Label } from "@/components/ui/input";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import { useApp } from "@/lib/store";
 
@@ -37,13 +38,13 @@ export default function ResetPasswordPage() {
       const supabase = createClient();
       const { error: updateErr } = await supabase.auth.updateUser({ password });
       if (updateErr) {
-        setError(updateErr.message);
+        setError("Choose a different password or request a fresh reset link.");
         return;
       }
       toast("Password updated", "You can now continue to your dashboard.");
       window.location.replace("/dashboard");
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not update password.");
+    } catch {
+      setError("Unable to complete this request. Check your connection and try again.");
     } finally {
       setLoading(false);
     }
@@ -69,9 +70,8 @@ export default function ResetPasswordPage() {
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <Label htmlFor="rp-new">New password</Label>
-              <Input
+              <PasswordInput
                 id="rp-new"
-                type="password"
                 minLength={8}
                 required
                 value={password}
@@ -80,9 +80,8 @@ export default function ResetPasswordPage() {
             </div>
             <div>
               <Label htmlFor="rp-confirm">Confirm new password</Label>
-              <Input
+              <PasswordInput
                 id="rp-confirm"
-                type="password"
                 minLength={8}
                 required
                 value={confirm}

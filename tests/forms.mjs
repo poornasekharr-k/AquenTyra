@@ -14,6 +14,7 @@ export async function checkForms(p, state, fail) {
       if(check(state()))return;
       await wait(100);
     }
+    console.log("Missing fixture update",String(check));
     assert.fail("Expected synthetic update missing");
   }
   await go("dashboard");
@@ -48,6 +49,13 @@ export async function checkForms(p, state, fail) {
   await p.getByRole("button",{name:"Close installation instructions"}).click();
   await p.setViewportSize({width:1280,height:850});
   await p.locator('aside nav a[href="/water"]').click();
+  const before=state().waterLogs.length;
+  await button("250 ml").dblclick();
+  await saved(s=>s.waterLogs[0].amountMl===250);
+  await wait(750);
+  assert.equal(state().waterLogs.length,before+1);
+  await button("Delete 250 ml entry").click();
+  await saved(s=>s.waterLogs.length===before);
   await input("custom-ml").fill("1");
   assert.ok(await input("custom-ml").evaluate(el=>!el.checkValidity()));
   await input("custom-ml").fill("283");
@@ -71,6 +79,7 @@ export async function checkForms(p, state, fail) {
   await button("Add Medicine").click();
   await input("med-name").fill("Synthetic reminder");
   await input("med-dose").fill("Sample");
+  await input("med-stock").fill("30");
   for(const invalid of ["25:70","08:00, text","08:00,08:00"]){
     await input("med-times").fill(invalid);
     await button("Save Schedule").click();
@@ -80,10 +89,18 @@ export async function checkForms(p, state, fail) {
   await input("med-times").fill("06:12");
   await button("Save Schedule").click();
   await saved(s=>s.medicineSchedules.length===2);
+  await button(/Schedules/).click();
+  await button("Edit Synthetic reminder").click();
+  await input("med-dose").fill("Edited");
+  await button("Save Schedule").click();
+  await saved(s=>s.medicineSchedules.length===2 && s.medicineSchedules[0].dosage==="Edited");
+  await button(/^Today/).click();
   const start=Date.now();
   await button(/^snoozed$/i).click();
   await saved(s=>s.medicineDoses[0].status==="snoozed");
   assert.ok(Math.abs(Date.parse(state().medicineDoses[0].snoozedUntil)-start-300000)<15000);
+  await button(/^skipped$/i).click();
+  await saved(s=>s.medicineDoses[0].status==="skipped" && s.medicineSchedules[0].stockQuantity===30);
   await button(/^taken$/i).click();
   await saved(s=>s.medicineSchedules[0].stockQuantity===29);
   await button("Reset to pending").click();
@@ -101,6 +118,10 @@ export async function checkForms(p, state, fail) {
   await input("met-weight").fill("70");
   await button("Save Activity").click();
   await saved(s=>s.activityLogs.length===2 && s.activityLogs[0].estimatedCalories>0);
+  await button("Edit activity entry").click();
+  await input("act-distance").fill("1.25");
+  await button("Update Activity").click();
+  await saved(s=>s.activityLogs.length===2 && s.activityLogs[0].distanceKm===1.25);
   await button("Delete activity entry").click();
   await saved(s=>s.activityLogs.length===1);
   await go("wearables");
@@ -121,14 +142,12 @@ export async function checkForms(p, state, fail) {
   }
   console.log("Activity, CSV, settings and display controls passed");
   await go("family");
-  await button("Add Family Profile").click();
-  await input("fam-name").fill("Synthetic dependent");
-  await input("fam-dob").fill("2015-01-01");
-  await button("Create Profile").click();
-  await p.getByText("Guardian consent required",{exact:true}).first().waitFor();
-  await p.locator("form input[type=checkbox]").check();
-  await button("Create Profile").click();
-  await saved(s=>s.profiles.length===2);
+  assert.equal(await button("Add Family Profile").count(),0);
+  const fixture=state();
+  fixture.profiles.push({...structuredClone(fixture.profiles[0]),id:"existing-minor",dateOfBirth:"2015-01-01",
+    guardianConsentGiven:true,guardianManaged:true,relationship:"child",fullName:"Synthetic dependent",stepDays:{}});
+  fixture.activeProfileId="existing-minor";
+  fixture.reminderSettings["existing-minor"]={...fixture.reminderSettings.sample,profileId:"existing-minor"};
   await go("activity");
   assert.equal(await input("met-weight").count(),0);
   await p.getByText(/Your activity history will appear/).waitFor();
@@ -143,5 +162,5 @@ export async function checkForms(p, state, fail) {
   await p.goto("/dashboard");
   await p.getByText(/Opening your wellness dashboard/).waitFor();
   await p.getByText(/Unable to load your account/).waitFor();
-  console.log("Guardian consent, minor controls, empty, loading and error states passed");
+  console.log("Family restrictions, minor controls, empty, loading and error states passed");
 }

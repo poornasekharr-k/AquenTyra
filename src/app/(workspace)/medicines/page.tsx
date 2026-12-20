@@ -38,6 +38,7 @@ export default function MedicinesPage() {
     todayISO,
     nowWeekday,
     addMedicineSchedule,
+    updateMedicineSchedule,
     deleteMedicineSchedule,
     adjustMedicineStock,
     recordMedicineDose,
@@ -56,6 +57,7 @@ export default function MedicinesPage() {
       return () => window.clearTimeout(id);
     }
   }, []);
+  const [editing,setEditing] = useState<string>();
   const [formOpen, setFormOpen] = useState(false);
 
   // New medicine form
@@ -108,6 +110,23 @@ export default function MedicinesPage() {
 
   const lowStockCount = schedules.filter((m) => m.stockQuantity <= m.refillThreshold).length;
 
+  function openForm(m?: MedicineSchedule) {
+    setEditing(m?.id);
+    setName(m?.name ?? "");
+    setDosage(m?.dosage ?? "");
+    setInstructions(m?.instructions ?? "");
+    setFrequency(m?.frequency ?? "daily");
+    setTimesStr(m?.times.join(", ") ?? "08:30");
+    setWeekdays(m?.weekdays ?? [0,1,2,3,4,5,6]);
+    setStartDate(m?.startDate ?? today);
+    setEndDate(m?.endDate ?? "");
+    setStockQuantity(String(m?.stockQuantity ?? 0));
+    setStockUnit(m?.stockUnit ?? "units");
+    setRefillThreshold(String(m?.refillThreshold ?? 0));
+    setFormOpen(true);
+    requestAnimationFrame(()=>document.getElementById("med-name")?.focus());
+  }
+
   function handleCreate(e: React.FormEvent) {
     e.preventDefault();
     const parsedTimes = timesStr.split(",").map(t => t.trim());
@@ -128,12 +147,13 @@ export default function MedicinesPage() {
       toast("Check schedule",parsed.error.issues[0].message,"warning");
       return;
     }
-    addMedicineSchedule(parsed.data);
+    if (editing) updateMedicineSchedule(editing,parsed.data);
+    else addMedicineSchedule(parsed.data);
     setName("");
     setDosage("");
     setInstructions("");
     setFormOpen(false);
-    toast("Medicine schedule added", "Always follow your healthcare professional's directions.");
+    toast(editing ? "Medicine schedule updated" : "Medicine schedule added", "Always follow your healthcare professional's directions.");
   }
 
   return (
@@ -147,7 +167,7 @@ export default function MedicinesPage() {
             Check doses and supplies for {activeProfile.fullName}.
           </p>
         </div>
-        <Button size="sm" onClick={() => setFormOpen((v) => !v)}>
+        <Button size="sm" onClick={() => formOpen ? setFormOpen(false) : openForm()}>
           <Plus className="h-4 w-4" /> Add Medicine
         </Button>
       </div>
@@ -165,7 +185,7 @@ export default function MedicinesPage() {
         <Card className="p-6 bg-[var(--aq-surface-muted)]">
           <form onSubmit={handleCreate} className="space-y-4">
             <h2 className="font-display text-lg font-bold text-[var(--aq-navy)]">
-              New medicine schedule
+              {editing ? "Edit medicine schedule" : "New medicine schedule"}
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
@@ -324,7 +344,7 @@ export default function MedicinesPage() {
           {todaySlots.length === 0 ? (
             <Card className="p-8 text-center text-sm text-[var(--aq-muted)]">
               <Pill className="mx-auto mb-3" size={28}/>No doses scheduled for today.
-              {!formOpen && <Button className="mt-4 mx-auto flex" variant="outline" onClick={()=>setFormOpen(true)}>Add medicine</Button>}
+              {!formOpen && <Button className="mt-4 mx-auto flex" variant="outline" onClick={()=>openForm()}>Add medicine</Button>}
             </Card>
           ) : (
             todaySlots.map((slot) => {
@@ -397,6 +417,7 @@ export default function MedicinesPage() {
                   <h3 className="font-display font-bold text-[var(--aq-navy)]">{m.name}</h3>
                   <p className="text-xs text-[var(--aq-muted)]">{m.dosage} · {m.frequency.replace("_", " ")}</p>
                 </div>
+                <Button size="sm" variant="outline" aria-label={"Edit "+m.name} onClick={()=>openForm(m)}>Edit</Button>
                 <Button
                   size="icon"
                   variant="ghost"

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { dueRefillSlots, dueMedicineSlots, claimReminderSlot } from "../src/lib/reminders.ts";
+import { dueWaterSlot, dueRefillSlots, dueMedicineSlots, claimReminderSlot } from "../src/lib/reminders.ts";
 import { estimateCaloriesMET, ACTIVITY_META } from "../src/lib/met.ts";
 
 const date = "2026-12-14";
@@ -76,3 +76,16 @@ state.medicineDoses=[{profileId:"p",status:"snoozed",scheduleId:med.id,scheduled
 assert.equal(dueMedicineSlots(state,new Date("2026-12-15T00:10"),"2026-12-15").length,1);
 assert.deepEqual(dueRefillSlots(state,new Date("2026-12-15T00:15"),"2026-12-15"),[]);
 console.log("Overnight snooze passed");
+
+Object.assign(prefs,{waterEnabled:true,waterStartTime:"06:30",waterIntervalMinutes:90,quietHoursStart:"22:00",quietHoursEnd:"07:00"});
+state.notificationHistory=[];
+const water=time=>dueWaterSlot(state,at(time),date);
+assert.equal(water("06:30"),null);
+assert.equal(water("07:59"),null);
+assert.ok(water("08:00"));
+state.notificationHistory.push({reminderKey:water("08:00")});
+assert.equal(water("08:00"),null);
+assert.ok(water("09:30"));
+prefs.waterEnabled=false;
+assert.equal(water("09:30"),null);
+console.log("Water interval, start time, disabled, quiet and duplicate checks passed");

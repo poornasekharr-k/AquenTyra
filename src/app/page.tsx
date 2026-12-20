@@ -18,7 +18,7 @@ const sample = process.env.NEXT_PUBLIC_SAMPLE_ONLY === "true";
 const sampleLink = "#how-it-works";
 
 const links = [
-  ["Features","features"], ["How it works","how-it-works"], ["For families","family"],
+  ["Features","features"], ["How it works","how-it-works"], ["Daily routines","family"],
   ["Privacy","safety"], ["FAQ","faq"]
 ];
 const tools = [
@@ -61,25 +61,25 @@ export default function LandingPage() {
       <section className="welcome-hero">
         <div className="wrap">
           <div className="intro">
-            <div className="eyebrow"><HeartPulse size={19}/> {sample ? "Demo only - Synthetic data" : "Your daily wellness companion"}</div>
-            <h1>Small habits.<br/><span>Healthier days.</span></h1>
-            <p>{sample ? "Explore a sample day. No sign-in, uploads or personal health records. Changes reset when you refresh." : "Track water, medicines and activity in one place. Build a routine that works for you and your family."}</p>
+            <div className="eyebrow"><HeartPulse size={19}/> {sample ? "Demo only - Synthetic data" : "Every Drop Counts."}</div>
+            <h1>Stay Hydrated.<br/><span>Live Better.</span></h1>
+            <p>{sample ? "Explore a sample day. No sign-in, uploads or personal health records. Changes reset when you refresh." : "Make every drop count with AQUENTYRA, your personal companion for hydration and everyday wellness."}</p>
             <div className="hero-actions">
               <Button asChild size="lg"><Link href={sample ? sampleLink : "/auth/register"}>{sample ? "Try the demo" : "Get started free"} <ArrowRight size={19}/></Link></Button>
               <Button asChild size="lg" variant="outline"><a href={sample ? "#features" : sampleLink}><CirclePlay size={21}/> {sample ? "Explore features" : "See how it works"}</a></Button>
             </div>
-            <div className="trust"><ShieldCheck size={18}/> Private by default <i/> <Users size={18}/> Family friendly</div>
+            <div className="trust"><ShieldCheck size={18}/> Private by default <i/> <Users size={18}/> Built for adults</div>
           </div>
           <div className="scene" aria-hidden="true">
             <Lakeside/>
             <div className="float-card hydration">
               <span className="water-icon"><Droplet fill="currentColor" size={22}/></span>
-              <div>Water intake<strong>1,500 <small>/ 2,000 ml</small></strong></div>
+              <div>Example intake<strong>1,500 <small>/ 2,000 ml</small></strong></div>
               <div className="meter"><span/></div>
             </div>
             <div className="float-card steps">
               <span><Footprints size={23}/></span>
-              <div>Morning walk<strong>30 min</strong></div>
+              <div>Example walk<strong>30 min</strong></div>
               <Check size={19}/>
             </div>
           </div>
@@ -97,8 +97,8 @@ export default function LandingPage() {
       <section id="how-it-works" className="preview-band">
         <div className="wrap">
           <div className="intro-label">How it works</div>
-          <h2>Try a day in AQUENTYRA</h2>
-          <p>{sample ? "Try the sample controls. Nothing you log here is saved." : "Explore the tabs and log a sample entry. This preview stays separate from your records."}</p>
+          <h2>Log a drink in seconds</h2>
+          <p>{sample ? "Try the sample controls. Nothing you log here is saved." : "Choose a glass size or enter millilitres. See the day fill up and review your week. Try the example below without saving anything."}</p>
           <InteractiveDashboardPreview/>
         </div>
       </section>
@@ -106,19 +106,19 @@ export default function LandingPage() {
         <Image src="/images/family-wellness.jpg" alt="Three generations sharing a drink of water at home" width={1280} height={720}/>
         <div>
           <div className="intro-label">For families</div>
-          <h2>One home, different routines</h2>
-          <p>Switch between separate profiles without mixing up anyone’s reminders, water logs or activity.</p>
+          <h2>Small Habits. Healthier Lives.</h2>
+          <p>Start with a glass of water. Add other routines at your own pace.</p>
           <ul>
-            <li><Users/>Guardian-managed profiles for children and teens</li>
-            <li><HeartPulse/>Movement without calorie targets for under-18s</li>
+            <li><Users/>Personal water goals and private history</li>
+            <li><HeartPulse/>Manual steps and activity logs</li>
             <li><BellRing/>Adjustable reminders and quiet hours</li>
           </ul>
-          <Button asChild><Link href={sample ? sampleLink : "/family"}>{sample ? "Try the All Ages tab" : "Explore family profiles"} <ArrowRight size={18}/></Link></Button>
+          <Button asChild><Link href={sample ? sampleLink : "/auth/register"}>{sample ? "Try the All Ages tab" : "Get started"} <ArrowRight size={18}/></Link></Button>
         </div>
       </section>
       <section className="wrap privacy-strip" id="safety">
-        <ShieldCheck size={40}/><div><h2>You decide what to share</h2>
-        <p>Adults can choose which summaries a caregiver sees and revoke access at any time. Photos stay private. They support your own entries and never verify consumption.</p></div>
+        <ShieldCheck size={40}/><div><h2>Your privacy matters</h2>
+        <p>Your records are private. Optional photos stay in your account. They support your own entries and never verify consumption.</p></div>
         <Button asChild variant="outline"><Link href={sample ? "#faq" : "/privacy"}>{sample ? "Demo privacy" : "Privacy controls"}</Link></Button>
       </section>
       <section id="faq" className="wrap questions">
@@ -126,6 +126,6 @@ export default function LandingPage() {
         {questions.map(([q,a])=><details key={q}><summary>{q}<ChevronDown size={20}/></summary><p>{a}</p></details>)}
       </section>
     </main>
-    <footer><div className="wrap"><BrandLogo size="sm"/><p>AQUENTYRA helps organize routines. It does not replace professional medical advice.</p><a href="#main-content">Back to top ↑</a></div></footer>
+    <footer><div className="wrap"><BrandLogo size="sm"/><p>For adults 18 and over. AQUENTYRA helps organize routines. It does not replace professional medical advice.</p><a href="#main-content">Back to top ↑</a></div></footer>
   </div>;
 }

@@ -13,6 +13,16 @@ import { Input, Label } from "@/components/ui/input";
 import type { CaregiverLink } from "@/lib/types";
 
 export default function CaregiversPage() {
+  const {state,activeProfile,revokeCaregiver} = useApp();
+  if (state.mode === "demo") return <LocalInvitations/>;
+  return <div className="space-y-5"><h1>Caregiver access</h1>
+    <p>New invitations and shared views are paused for privacy review. You can still revoke existing access.</p>
+    {state.caregivers.filter(c=>c.ownerProfileId===activeProfile.id && c.status!=="revoked").map(c=>
+      <Card key={c.id}><p>{c.caregiverName}</p><Button onClick={()=>revokeCaregiver(c.id)}>Revoke access</Button></Card>)}
+  </div>;
+}
+
+function LocalInvitations() {
   const {
     state,
     accountId,

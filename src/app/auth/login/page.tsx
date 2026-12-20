@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { PasswordInput } from "@/components/ui/password-input";
 import Link from "next/link";
 import { ShieldCheck, Info, ArrowRight } from "lucide-react";
 import { BrandLogo } from "@/components/shared/brand-logo";
@@ -18,6 +19,13 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  React.useEffect(() => {
+    if (new URLSearchParams(location.search).get("error")==="auth_callback_failed") {
+      const timer = window.setTimeout(()=>setError("This email link could not be verified. Open the newest link in the browser where you registered."),0);
+      return ()=>window.clearTimeout(timer);
+    }
+  },[]);
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
@@ -32,13 +40,13 @@ export default function LoginPage() {
       const supabase = createClient();
       const { error: signInError } = await supabase.auth.signInWithPassword({ email, password });
       if (signInError) {
-        setError(signInError.message);
+        setError(signInError.status === 429 ? "Please wait before trying again." : "Check your email and password and confirm your email before signing in.");
         return;
       }
       toast("Signed in securely", "Welcome back to AQUENTYRA.");
       window.location.replace("/dashboard");
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Sign-in failed. Please try again.");
+    } catch {
+      setError("Unable to complete this request. Check your connection and try again.");
     } finally {
       setLoading(false);
     }
@@ -101,9 +109,8 @@ export default function LoginPage() {
                   Forgot password?
                 </Link>
               </div>
-              <Input
+              <PasswordInput
                 id="login-password"
-                type="password"
                 autoComplete="current-password"
                 required
                 value={password}

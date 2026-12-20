@@ -122,3 +122,19 @@ export function dueRefillSlots(state: WorkspaceState, now: Date, date: string) {
     .map(m => "refill-" + id + "-" + m.id + "-" + date)
     .filter(key => !state.notificationHistory.some(item => item.reminderKey === key));
 }
+
+/** Local wall-clock slots, with no catch-up notifications after quiet hours. */
+export function dueWaterSlot(state: WorkspaceState, now: Date, date: string): string | null {
+  const id = state.activeProfileId;
+  const settings = state.reminderSettings[id];
+  if (!settings?.waterEnabled || isWithinQuietHours(now,settings)) return null;
+  const interval = settings.waterIntervalMinutes;
+  const start = settings.waterStartTime || state.profiles.find(p=>p.id === id)?.preferredReminderTimes[0] || "08:30";
+  if (!Number.isInteger(interval) || interval < 30 || !/^([01]\d|2[0-3]):[0-5]\d$/.test(start)) return null;
+  const [hour,minute] = start.split(":").map(Number);
+  const current = now.getHours()*60 + now.getMinutes();
+  const elapsed = current - hour*60 - minute;
+  if (elapsed < 0 || elapsed % interval !== 0) return null;
+  const key = "water-" + id + "-" + date + "-" + current;
+  return state.notificationHistory.some(n=>n.reminderKey === key) ? null : key;
+}

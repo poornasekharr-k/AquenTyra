@@ -48,6 +48,13 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
+  const origin = request.headers.get("origin");
+  if ((origin && origin !== new URL(request.url).origin) || request.headers.get("sec-fetch-site") === "cross-site")
+    return NextResponse.json({error:"Invalid origin"},{status:403});
+  if (Number(request.headers.get("content-length")) > 16384)
+    return NextResponse.json({error:"Request too large"},{status:413});
+  if (!request.headers.get("content-type")?.startsWith("application/json"))
+    return NextResponse.json({error:"Expected JSON"},{status:415});
   let body: Record<string, unknown>;
   try {
     body = (await request.json()) as Record<string, unknown>;
@@ -71,6 +78,7 @@ export async function POST(request: Request) {
   }
 
   const profileId = typeof body.profileId === "string" ? body.profileId : null;
+  if (typeof body.idempotencyKey === "string" && body.idempotencyKey.length > 128) return NextResponse.json({error:"Invalid key"},{status:400});
   if (!profileId) {
     return NextResponse.json({ error: "profileId is required." }, { status: 400 });
   }

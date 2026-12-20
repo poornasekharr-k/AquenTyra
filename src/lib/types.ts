@@ -149,6 +149,7 @@ export interface ActivityLog {
   profileId: string;
   type: ActivityType;
   durationMinutes: number;
+  distanceKm?: number;
   intensity: ActivityIntensity;
   performedAt: string; // ISO string
   notes?: string;
@@ -163,6 +164,7 @@ export interface ReminderSettings {
   profileId: string;
   waterEnabled: boolean;
   waterIntervalMinutes: number;
+  waterStartTime?: string;
   medicineEnabled: boolean;
   refillEnabled: boolean;
   activityEnabled: boolean;

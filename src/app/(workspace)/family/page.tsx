@@ -26,6 +26,7 @@ export default function FamilyPage() {
 
   function handleCreate(e: React.FormEvent) {
     e.preventDefault();
+    if (state.mode === "supabase") return;
     if (!dob || dob > todayISO) return toast("Enter a valid birth date",undefined,"warning");
     if (!fullName.trim()) {
       toast("Name required", "Please enter a name for the family profile.", "warning");
@@ -64,18 +65,18 @@ export default function FamilyPage() {
             Family Wellness Profiles
           </h1>
           <p className="text-sm text-[var(--aq-muted)] mt-1">
-            Each family member keeps strictly separate hydration, medicine, and activity records.
+            The account owner can see all profiles saved on this account.
           </p>
         </div>
-        <Button size="sm" onClick={() => setFormOpen((v) => !v)}>
+        {state.mode === "supabase" ? <p>New family profiles are paused during privacy review.</p> : <Button size="sm" onClick={() => setFormOpen((v) => !v)}>
           <Plus className="h-4 w-4" /> Add Family Profile
-        </Button>
+        </Button>}
       </div>
 
       <div className="rounded-2xl border border-teal-200 dark:border-teal-900 bg-teal-50/70 dark:bg-teal-950/30 p-4 text-xs text-teal-950 dark:text-teal-100 flex items-start gap-2.5">
         <ShieldCheck className="h-4 w-4 shrink-0 mt-0.5 text-teal-700" />
         <span>
-          Real children&apos;s health records should only be entered after appropriate guardian consent, legal requirements, and production security safeguards have been verified. In Demo Mode, please use synthetic sample entries only.
+          This service is for adults. Please do not enter health information about children.
         </span>
       </div>
 

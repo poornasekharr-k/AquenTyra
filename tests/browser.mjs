@@ -39,14 +39,14 @@ try {
           await button(days+" days").click();
           const [download]=await Promise.all([p.waitForEvent("download"),button("Export CSV").click()]);
           const csv=readFileSync(await download.path(),"utf8");
-          if(csv.trim().split("\n").length!==days+1 || !csv.includes("water_ml,activity_minutes"))throw Error();
+          if(csv.trim().split("\n").length!==days+1 || !csv.includes("water_ml,steps,activity_minutes"))throw Error();
           await download.delete();
         }
         console.log("Weekly and monthly CSV passed",width);
       }
       if(route==="reminders"){
         await p.getByText(/Closing the app stops alerts.*Background tabs/).waitFor();
-        await p.getByText(/Only medicine and refill alerts run automatically/).waitFor();
+        await p.getByText(/Water, medicine and refill alerts run while open/).waitFor();
         await context.grantPermissions(["notifications"],{origin});
         await button("Enable Permissions").click();
         await p.getByText(/Status: granted/i).waitFor();

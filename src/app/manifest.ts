@@ -2,10 +2,10 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "AQUENTYRA — Your Personal Wellness Companion",
+    name: "AQUENTYRA — Every Drop Counts.",
     short_name: "AQUENTYRA",
     description:
-      "Small Habits. Healthier Days. Personal and family wellness companion for hydration, medicine routines, activity, and reminders.",
+      "Small Habits. Healthier Lives. Track water, activity and personal reminders.",
     id: "/dashboard",
     scope: "/",
     start_url: "/dashboard",

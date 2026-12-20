@@ -20,7 +20,7 @@ export default function SettingsPage() {
   const {
     state,
     activeProfile,
-    supabaseReady,
+    supabaseReady, saving,
     setLanguage,
     updateAccessibility,
     updateProfile,
@@ -30,6 +30,7 @@ export default function SettingsPage() {
     toast,
   } = useApp();
 
+  const [requesting,setRequesting] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [nameInput, setNameInput] = useState(activeProfile.fullName);
   const [heightInput, setHeightInput] = useState(activeProfile.heightCm ? String(activeProfile.heightCm) : "");
@@ -180,11 +181,13 @@ export default function SettingsPage() {
           <Button variant="outline" size="sm" onClick={exportAllDataJson}>
             <Download className="h-4 w-4" /> Export All Data (JSON)
           </Button>
-          {supabaseReady ? <Button onClick={async () => {
+          {supabaseReady ? <>
+          <Button variant="outline" disabled={saving || requesting} onClick={()=>setConfirmDelete(true)}>Request account deletion</Button>
+          <Button disabled={saving || requesting} onClick={async () => {
             const {error} = await createClient().auth.signOut({scope:"local"});
-            if (error) toast("Sign out failed",error.message,"warning");
+            if (error) toast("Sign out failed","Check your connection and try again.","warning");
             else window.location.replace("/auth/login");
-          }}>Sign out</Button> : <>
+          }}>Sign out</Button></> : <>
           <Button
             variant="secondary"
             size="sm"
@@ -204,7 +207,21 @@ export default function SettingsPage() {
           </Button></>}
         </div>
 
-        {confirmDelete && (
+        {supabaseReady && confirmDelete && <div className="space-y-3">
+          <p>Record a deletion request for account review? This does not erase your records immediately. Export your data first if needed.</p>
+          <Button disabled={requesting} variant="destructive" onClick={async()=>{
+            setRequesting(true);
+            try {
+              const {error} = await createClient().auth.updateUser({data:{deletion_requested_at:new Date().toISOString()}});
+              if (error) throw error;
+              toast("Request recorded","Your account remains active pending manual review.");
+              setConfirmDelete(false);
+            } catch { toast("Unable to record request","Try again later.","warning"); }
+            finally { setRequesting(false); }
+          }}>Confirm deletion request</Button>
+          <Button disabled={requesting} variant="ghost" onClick={()=>setConfirmDelete(false)}>Cancel</Button>
+        </div>}
+        {!supabaseReady && confirmDelete && (
           <div className="rounded-2xl border border-rose-300 bg-rose-50 dark:bg-rose-950/40 p-4 space-y-3 text-xs">
             <p className="font-semibold text-rose-900 dark:text-rose-200">
               Confirm deletion: this removes all locally stored AQUENTYRA records and preferences from this browser.

@@ -3,6 +3,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { Droplets, ChevronRight, Plus, Pill, CalendarDays } from "lucide-react";
 import Link from "next/link";
+import { HydrationProgress } from "@/components/hydration-progress";
 import { useApp } from "@/lib/store";
 import { formatDateISO, formatShortDate, formatTime12h, getGreeting } from "@/lib/utils";
 import { StepSummary } from "./steps";
@@ -71,10 +72,11 @@ export function MobileHome({ water, minutes, kcal, taken, scheduled }: {
         </Link>
         <p><strong>{water.toLocaleString()}</strong> {p.waterGoalMl ?
           "of "+p.waterGoalMl.toLocaleString()+" ml" : "ml"}</p>
+        <HydrationProgress amount={water} goal={p.waterGoalMl} limit={p.waterGoalSource==="doctor_advised" || !!p.fluidRestrictionNote}/>
         {p.waterGoalMl && <div className="today-meter" role="img" aria-label={water+" ml of "+p.waterGoalMl+" ml"}>
           <div style={{width: Math.min(100, water / p.waterGoalMl * 100)+"%"}} /></div>}
         <button onClick={() => {
-          addWaterLog({ amountMl: 250, source: "quick_add" });
+          if (!addWaterLog({ amountMl: 250, source: "quick_add" })) return;
           toast("Water added", "250 ml recorded. Edit in Water.");
         }}><Plus size={22}/>Add Water · 250 ml</button>
       </section>}

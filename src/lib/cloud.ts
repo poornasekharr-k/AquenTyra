@@ -46,6 +46,8 @@ export async function openWorkspace() {
   if (readError) throw readError;
   const initial: WorkspaceState = data?.body ?? emptyWorkspace(owner,
     typeof user.user_metadata.full_name === "string" ? user.user_metadata.full_name : "");
+  initial.mode = "supabase";
+  initial.demoSessionActive = false;
   const bucket = db.storage.from("water-photos");
   const paths = new Map<string,string>();
   for (const p of initial.profiles) {
@@ -56,8 +58,7 @@ export async function openWorkspace() {
   for (const photo of photos(initial)) {
     if (!photo.storagePath?.startsWith(owner + "/")) throw new Error("Invalid photo path");
     paths.set(photo.id,photo.storagePath);
-    const {data:blob} = await bucket.download(photo.storagePath);
-    photo.previewDataUrl = blob ? URL.createObjectURL(blob) : "";
+    photo.previewDataUrl = "";
   }
   let revision = data?.revision;
   let queue = Promise.resolve();
@@ -111,9 +112,6 @@ export async function openWorkspace() {
         queue = queue.then(() => save(state));
       }
       return queue;
-    },
-    close() {
-      for (const p of photos(initial)) URL.revokeObjectURL(p.previewDataUrl);
     }
   };
 }

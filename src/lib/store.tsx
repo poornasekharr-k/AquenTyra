@@ -30,7 +30,7 @@ import { calculateAgeYears, getAgeGroup } from "./age-adaptive";
 import { usePathname, useRouter } from "next/navigation";
 import { applyStepChange, type StepChange } from "./steps";
 import { openWorkspace, allowed } from "./cloud";
-import { claimReminderSlot, dueMedicineSlots, dueRefillSlots, sendBrowserNotification, speakReminder } from "./reminders";
+import { claimReminderSlot, dueWaterSlot, dueMedicineSlots, dueRefillSlots, sendBrowserNotification, speakReminder } from "./reminders";
 import { createClient, isSupabaseConfigured } from "./supabase/client";
 import { formatDateISO, generateId } from "./utils";
 import { getTranslations, type TranslationPack } from "./i18n";
@@ -51,6 +51,7 @@ interface AppContextValue {
   t: TranslationPack;
   isOnline: boolean;
   supabaseReady: boolean;
+  saving: boolean;
   accountId?: string;
   todayISO: string;
   nowHour: number;
@@ -77,7 +78,7 @@ interface AppContextValue {
   }) => WellnessProfile;
   deleteProfile: (profileId: string) => void;
   completeOnboarding: (profilePatch: Partial<WellnessProfile>) => void;
-  addWaterLog: (input: Omit<WaterLog, "id" | "profileId" | "loggedAt"> & { loggedAt?: string; profileId?: string }) => void;
+  addWaterLog: (input: Omit<WaterLog, "id" | "profileId" | "loggedAt"> & { loggedAt?: string; profileId?: string }) => boolean;
   updateWaterLog: (id: string, patch: Partial<WaterLog>) => void;
   deleteWaterLog: (id: string) => void;
   addMedicineSchedule: (input: Omit<MedicineSchedule, "id" | "profileId" | "createdAt" | "active">) => void;
@@ -91,6 +92,7 @@ interface AppContextValue {
     note?: string
   ) => void;
   addActivityLog: (input: Omit<ActivityLog, "id" | "profileId"> & { profileId?: string }) => void;
+  updateActivityLog: (id: string, input: Partial<ActivityLog>) => void;
   deleteActivityLog: (id: string) => void;
   updateReminderSettings: (profileId: string, patch: Partial<ReminderSettings>) => void;
   logNotificationEvent: (item: Omit<NotificationHistoryItem, "id" | "deliveredAt">) => void;
@@ -134,7 +136,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const privatePage = pathname !== "/" && pathname !== "/offline" && !pathname.startsWith("/auth/");
   const [cloud, setCloud] = useState<Awaited<ReturnType<typeof openWorkspace>>>();
   const [failure, setFailure] = useState("");
-  const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState<WorkspaceState>();
+  const saving = Boolean(cloud && state.onboardingCompleted && saved !== state);
 
   useEffect(() => {
     if (!supabaseReady) return;
@@ -142,13 +145,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
     const db = createClient();
     const subscription = db.auth.onAuthStateChange((event,session) => {
-      if (event === "SIGNED_OUT" || (cloud && session && session.user.id !== cloud.owner)) {
+      if ((privatePage && event === "INITIAL_SESSION" && !session) || event === "SIGNED_OUT" || (cloud && session && session.user.id !== cloud.owner)) {
         window.location.replace("/auth/login");
       }
     }).data.subscription;
     if (privatePage && !cloud) openWorkspace().then(connection => {
-      if (cancelled) return connection.close();
+      if (cancelled) return;
 
+      setSaved(connection.initial);
       setState(connection.initial);
       setCloud(connection);
       setHydrated(true);
@@ -158,7 +162,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     return () => { cancelled = true; subscription.unsubscribe(); };
   }, [supabaseReady,privatePage,cloud]);
 
-  useEffect(() => () => cloud?.close(), [cloud]);
 
   useEffect(() => {
     if (!cloud) return;
@@ -170,11 +173,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     const pending = cloud.enqueue(state);
     const warn = (event:BeforeUnloadEvent) => event.preventDefault();
     window.addEventListener("beforeunload",warn);
-    queueMicrotask(() => { if (current) setSaving(true); });
-    pending.catch(() => setFailure("Changes could not be fully saved. Check your connection or reload if another tab edited this account."))
+    pending.then(() => { if (current) setSaved(state); }).catch(() => setFailure("Changes could not be fully saved. Check your connection or reload if another tab edited this account."))
       .finally(() => {
         window.removeEventListener("beforeunload",warn);
-        if (current) setSaving(false);
+
       });
     return () => { current = false; };
   }, [cloud,state,pathname,privatePage,router]);
@@ -230,10 +232,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }
   }, [state.accessibility, state.language]);
 
-  // Track online/offline status & simulate safe reconnection sync
+  // The hosted workspace has no offline queue.
   useEffect(() => {
     const onOnline = () => {
       setIsOnline(true);
+      if (supabaseReady) return;
       setState((prev) => {
         if (prev.pendingOfflineCount === 0) return prev;
         return {
@@ -252,7 +255,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       window.removeEventListener("online", onOnline);
       window.removeEventListener("offline", onOffline);
     };
-  }, []);
+  }, [supabaseReady]);
 
   const toast = useCallback(
     (title: string, description?: string, tone: ToastMessage["tone"] = "success") => {
@@ -477,8 +480,23 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     });
   }, []);
 
+  const [acceptWater] = useState(() => {
+    let previous = "";
+    let timestamp = 0;
+    return (signature:string) => {
+      const now = Date.now();
+      if (signature === previous && now - timestamp < 700) return false;
+      previous = signature;
+      timestamp = now;
+      return true;
+    };
+  });
   const addWaterLog = useCallback(
     (input: Omit<WaterLog, "id" | "profileId" | "loggedAt"> & { loggedAt?: string; profileId?: string }) => {
+      if (!Number.isInteger(input.amountMl) || input.amountMl < 10 || input.amountMl > 3000 ||
+          !allowed(state,"health_data") || input.profileId && input.profileId !== state.activeProfileId) return false;
+      const signature = [state.activeProfileId,input.amountMl,input.source,input.note].join("|");
+      if (!acceptWater(signature)) return false;
       const idempotencyKey = input.idempotencyKey ?? generateId("idem");
       setState((prev) => {
         if (prev.waterLogs.some((w) => w.idempotencyKey === idempotencyKey)) {
@@ -498,8 +516,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           pendingOfflineCount: isOnline ? prev.pendingOfflineCount : prev.pendingOfflineCount + 1,
         };
       });
+      return true;
     },
-    [isOnline]
+    [isOnline,state,acceptWater]
   );
 
   const updateWaterLog = useCallback((id: string, patch: Partial<WaterLog>) => {
@@ -670,6 +689,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     },
     [isOnline]
   );
+
+  const updateActivityLog = useCallback((id: string, input: Partial<ActivityLog>) => {
+    setState(prev => ({ ...prev, activityLogs: prev.activityLogs.map(a =>
+      a.id === id && a.profileId === prev.activeProfileId ?
+        {...a,...input,id:a.id,profileId:a.profileId,performedAt:a.performedAt} : a) }));
+  }, []);
 
   const deleteActivityLog = useCallback((id: string) => {
     setState((prev) => ({
@@ -842,6 +867,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setNowWeekday(now.getDay());
     const id = state.activeProfileId;
     if (!allowed(state, "health_data")) return;
+    const slot = dueWaterSlot(state, now, date);
+    if (slot && claimReminderSlot(slot)) {
+      const body = "Review your water log and personal guidance.";
+      toast("Water check-in",body,"info");
+      void sendBrowserNotification("AQUENTYRA","Time for a check-in.",slot).then(sent =>
+        logNotificationEvent({profileId:id, category:"water", reminderKey:slot, title:"Water check-in",
+          body,channel:sent ? "browser" : "in_app",verifiedDelivery:false}));
+    }
     for (const key of dueRefillSlots(state, now, date)) {
       if (!claimReminderSlot(key)) continue;
       toast("Refill reminder", "Review low stock in Medicines.", "info");
@@ -878,6 +911,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       t,
       isOnline,
       supabaseReady,
+      saving,
       accountId:cloud?.owner,
       todayISO,
       nowHour,
@@ -901,6 +935,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       adjustMedicineStock,
       recordMedicineDose,
       addActivityLog,
+      updateActivityLog,
       deleteActivityLog,
       updateReminderSettings,
       logNotificationEvent,
@@ -918,6 +953,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       t,
       isOnline,
       supabaseReady,
+      saving,
       cloud?.owner,
       todayISO,
       nowHour,
@@ -941,6 +977,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       adjustMedicineStock,
       recordMedicineDose,
       addActivityLog,
+      updateActivityLog,
       deleteActivityLog,
       updateReminderSettings,
       logNotificationEvent,
@@ -955,6 +992,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   );
 
   if (supabaseReady && privatePage) {
+    if (!isOnline) return <main className="account-state aq-card" role="alert">You are offline. Reconnect to access and save records. <button onClick={() => location.reload()}>Retry</button></main>;
     if (failure) return <main className="account-state aq-card" role="alert">{failure} <button onClick={() => location.reload()}>Reload</button> <button onClick={() => createClient().auth.signOut({scope:"local"})}>Sign out</button></main>;
     if (!cloud || (!state.onboardingCompleted && pathname !== "/onboarding")) return <main className="account-state" role="status"><span className="loading-drop" />Opening your wellness dashboard...</main>;
     if (!allowed(state,"health_data") && !["/privacy","/settings","/family"].includes(pathname))
@@ -970,7 +1008,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         aria-atomic="true"
         className="aq-toasts fixed bottom-20 lg:bottom-6 right-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100vw-2rem)] pointer-events-none no-print"
       >
-        {toasts.map((item) => (
+        {toasts.filter(item=>!saving || item.tone === "warning").map((item) => (
           <div
             key={item.id}
             role="status"

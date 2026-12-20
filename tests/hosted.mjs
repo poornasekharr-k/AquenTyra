@@ -83,6 +83,39 @@ async function test() {
   const [a,b] = accounts;
   verify(a.id !== b?.id);
   if (process.argv.includes("--preflight")) return;
+  if (process.argv.includes("--private-release")) {
+    verify(b);
+    for (const [owner,other] of [[a,b],[b,a]]) {
+      phase = "private release workspace";
+      if (!owner.original) {
+        const body = syntheticWorkspace(owner.id,run);
+        const created = await data(owner.db.from(table).insert({owner_id:owner.id,body}).select("revision").single());
+        owner.revision = created.revision;
+      }
+      phase = "private release owner and sharing checks";
+      verify((await data(other.db.from(table).select("owner_id").eq("owner_id",owner.id))).length===0);
+      // An invalid body would fail the constraint if a row were visible for update.
+      verify((await data(other.db.from(table).update({body:null}).eq("owner_id",owner.id).select("owner_id"))).length===0);
+      verify((await other.db.rpc("shared_wellness")).error?.code==="42501");
+      verify((await owner.db.rpc("resolve_recipient",{account:other.id,address:other.credentials.email})).error?.code==="42501");
+      phase = "private release storage";
+      const profile = owner.original?.body.profiles.find(p=>p.relationship==="self")?.id ?? owner.id;
+      const path = owner.id+"/"+profile+"/"+run+".jpg";
+      const jpg = await sharp({create:{width:8,height:8,channels:3,background:"#0099bb"}}).jpeg().toBuffer();
+      const storage = owner.db.storage.from(bucket);
+      await data(storage.upload(path,jpg,{contentType:"image/jpeg",cacheControl:"0"}));
+      owner.path=path;
+      const foreign = other.db.storage.from(bucket);
+      verify((await foreign.download(path)).error);
+      verify((await foreign.createSignedUrl(path,30)).error);
+      const removal = await foreign.remove([path]);
+      verify(removal.error || removal.data?.length===0);
+      verify((await data(storage.download(path))).size===jpg.length);
+      verify((await client().storage.from(bucket).download(path)).error);
+    }
+    console.log("Both directions passed for private records, paused sharing and private storage");
+    return;
+  }
   if (b)
   console.log("Two separate confirmed logins passed");
 

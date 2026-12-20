@@ -30,6 +30,7 @@ import {
   Tooltip,
   CartesianGrid,
 } from "recharts";
+import { HydrationProgress } from "@/components/hydration-progress";
 import { useApp } from "@/lib/store";
 import { getAgePolicy, getGentleEncouragement } from "@/lib/age-adaptive";
 import { formatDateISO, formatShortDate, formatTime12h, getGreeting } from "@/lib/utils";
@@ -247,7 +248,7 @@ export default function DashboardPage() {
         <button
           type="button"
           onClick={() => {
-            addWaterLog({ amountMl: 250, source: "quick_add", note: "Quick add from dashboard" });
+            if (!addWaterLog({ amountMl: 250, source: "quick_add", note: "Quick add from dashboard" })) return;
             toast("Logged +250 ml", "Hydration updated for " + firstName + ".");
           }}
           className="aq-card rounded-2xl p-4 flex items-center gap-3 text-left hover:border-[#0891b2] transition cursor-pointer"
@@ -304,7 +305,7 @@ export default function DashboardPage() {
       </div>
 
       {/* Main Summary Cards */}
-      <div className={`summary-grid grid grid-cols-1 ${isSimplified ? "md:grid-cols-2" : "md:grid-cols-2 xl:grid-cols-3"} gap-5`}>
+      <div className={`summary-grid grid grid-cols-1 ${isSimplified ? "md:grid-cols-2" : "md:grid-cols-2 xl:grid-cols-[1.24fr_1fr_1fr]"} gap-5`}>
         {cards.water && (
           <Card className="flex flex-col justify-between">
             <CardHeader className="flex-row items-center justify-between space-y-0 mb-2">
@@ -326,11 +327,12 @@ export default function DashboardPage() {
               </Link>
             </CardHeader>
             <div className="flex items-center gap-3 py-2">
-              <WaterBottle currentMl={todayWaterMl} goalMl={activeProfile.waterGoalMl} compact />
+              <WaterBottle currentMl={todayWaterMl} goalMl={activeProfile.waterGoalMl} />
               <div className="space-y-2 flex-1 min-w-0">
                 <p className="font-display text-3xl font-extrabold text-[var(--aq-navy)] tabular-nums">
                   {todayWaterMl} <span className="text-base font-semibold text-[var(--aq-muted)]">ml</span>
                 </p>
+                <HydrationProgress amount={todayWaterMl} goal={activeProfile.waterGoalMl} limit={activeProfile.waterGoalSource==="doctor_advised" || !!activeProfile.fluidRestrictionNote}/>
                 {activeProfile.waterGoalMl ? (
                   <p className="text-xs text-[var(--aq-muted)]">
                     of {activeProfile.waterGoalMl} ml today
@@ -344,7 +346,7 @@ export default function DashboardPage() {
                   <Button
                     size="sm"
                     onClick={() => {
-                      addWaterLog({ amountMl: 200, source: "quick_add" });
+                      if (!addWaterLog({ amountMl: 200, source: "quick_add" })) return;
                       toast("Added 200 ml");
                     }}
                   >
@@ -354,7 +356,7 @@ export default function DashboardPage() {
                     size="sm"
                     variant="secondary"
                     onClick={() => {
-                      addWaterLog({ amountMl: 500, source: "quick_add" });
+                      if (!addWaterLog({ amountMl: 500, source: "quick_add" })) return;
                       toast("Added 500 ml");
                     }}
                   >

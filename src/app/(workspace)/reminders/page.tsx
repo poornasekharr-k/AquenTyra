@@ -144,7 +144,7 @@ export default function RemindersPage() {
       <div className="rounded-2xl border border-amber-300 dark:border-amber-800 bg-amber-50/75 dark:bg-amber-950/35 p-4 text-xs text-amber-950 dark:text-amber-100 flex items-start gap-2.5">
         <ShieldAlert className="h-4 w-4 shrink-0 mt-0.5 text-amber-700" />
         <span>
-          <strong>Important limitation:</strong> Keep AQUENTYRA open with the right profile active. Only medicine and refill alerts run automatically. Other categories save preferences only. Closing the app stops alerts. Background tabs, battery saving and browser permissions can delay or prevent alerts. Voice alerts apply to medicine only. Do not rely on this app as a medical alarm.
+          <strong>Important limitation:</strong> Keep AQUENTYRA open with the right profile active. Water, medicine and refill alerts run while open. Closing the app stops alerts. Background tabs, battery saving and browser permissions can delay or prevent alerts. Voice alerts apply to medicine only. Do not rely on this app as a medical alarm.
         </span>
       </div>
 
@@ -232,9 +232,6 @@ export default function RemindersPage() {
               { key: "waterEnabled", label: "Water check-ins" },
               { key: "medicineEnabled", label: "Medicine schedules" },
               { key: "refillEnabled", label: "Refill alerts" },
-              { key: "activityEnabled", label: "Activity breaks" },
-              { key: "weeklySummaryEnabled", label: "Weekly summary" },
-              { key: "caregiverAlertsEnabled", label: "Caregiver alerts" },
             ].map((item) => (
               <label
                 key={item.key}
@@ -253,6 +250,18 @@ export default function RemindersPage() {
             ))}
           </div>
 
+          {settings.waterEnabled && <div className="grid sm:grid-cols-2 gap-3">
+            <label>First water check-in
+              <Input type="time" required value={settings.waterStartTime || activeProfile.preferredReminderTimes[0] || "08:30"}
+                onChange={e=>{if(e.target.value) updateReminderSettings(activeProfile.id,{waterStartTime:e.target.value});}}/>
+            </label>
+            <label>Repeat every
+              <Select value={settings.waterIntervalMinutes} onChange={e=>updateReminderSettings(activeProfile.id,{waterIntervalMinutes:Number(e.target.value)})}>
+                {[30,60,90,120,180,240].map(n=><option value={n} key={n}>{n} minutes</option>)}
+              </Select>
+            </label>
+            <p className="text-sm sm:col-span-2">Repeats until midnight, skipping quiet hours. This is a check-in, not a recommendation to drink.</p>
+          </div>}
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-2 border-t border-[var(--aq-border)]">
             <div>
               <Label htmlFor="rem-qh-start">Quiet from</Label>

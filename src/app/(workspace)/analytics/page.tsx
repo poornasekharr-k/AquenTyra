@@ -30,6 +30,10 @@ export default function AnalyticsPage() {
     [state, activeProfile.id, todayISO, rangeDays, policy.allowCalorieEstimate]
   );
 
+  const recordedDays = series.filter(day=>day.waterEntries).length;
+  const today = series[series.length-1];
+  const chartSeries = series.map(row=>({...row,waterMl:row.waterEntries ? row.waterMl : null}));
+
   function handleExportCsv() {
     downloadCSV(
       `aquentyra-${activeProfile.fullName.toLowerCase().replace(/\s+/g, "-")}-${rangeDays}d.csv`,
@@ -37,7 +41,8 @@ export default function AnalyticsPage() {
         date: r.date,
         profile: activeProfile.fullName,
         data_origin: "self_reported",
-        water_ml: r.waterMl,
+        water_ml: r.waterEntries ? r.waterMl : "",
+        steps: activeProfile.stepDays?.[r.date]?.count ?? "",
         activity_minutes: r.activityMin,
         ...(policy.allowCalorieEstimate ? { estimated_kcal_met: r.estKcal } : {}),
       }))
@@ -88,6 +93,13 @@ export default function AnalyticsPage() {
         </span>
       </div>
 
+      <section className="aq-card p-5 space-y-2">
+        <h2 className="font-bold text-lg">Hydration today</h2>
+        <p>{today.waterEntries ? today.waterMl+" ml recorded" : "No water entries today"}
+          {activeProfile.waterGoalMl && !!today.waterEntries && " (" + Math.round(today.waterMl/activeProfile.waterGoalMl*100) + "% of your goal)"}</p>
+        <p>{recordedDays ? Math.round(totalWater/recordedDays)+" ml average across "+recordedDays+" recorded days" : "No recorded days in this period"}</p>
+        <p className="text-sm">Blank days have no entries and are excluded from the average.</p>
+      </section>
       {/* Summary KPI cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <Card>
@@ -139,7 +151,7 @@ export default function AnalyticsPage() {
           </CardHeader>
           {!totalWater ? <div className="empty-chart">No water logged in this period.</div> : <div className="h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={series} margin={{ top: 8, right: 8, left: -14, bottom: 0 }}>
+              <BarChart data={chartSeries} margin={{ top: 8, right: 8, left: -14, bottom: 0 }}>
                   <defs><linearGradient id="waterBars" x1="0" x2="0" y1="0" y2="1"><stop stopColor="#17c4e3"/><stop offset="1" stopColor="#0876ce"/></linearGradient></defs>
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--aq-border)" vertical={false} />
                 <XAxis dataKey="label" tick={{ fill: "var(--aq-muted)", fontSize: 12 }} />
@@ -197,7 +209,7 @@ export default function AnalyticsPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--aq-border)]">
-                {doseEvents.slice(0, 15).map((ev) => {
+                {doseEvents.map((ev) => {
                   const med = state.medicineSchedules.find((m) => m.id === ev.scheduleId);
                   return (
                     <tr key={ev.id}>

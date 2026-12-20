@@ -107,5 +107,37 @@ try {
  await as(b);
  assert.deepEqual(await rows("select shared_wellness()"),[]);
  console.log("Passed local PostgreSQL isolation, sharing, photo and minor checks");
+ await db.exec("reset role");
+ await db.exec(readFileSync("supabase/migrations/0003_private_release.sql","utf8"));
+ const [checks] = await rows(readFileSync("supabase/check_private_release.sql","utf8"));
+ assert.ok(Object.values(checks).every(Boolean));
+ await as(a);
+ const existing=(await rows("select body from wellness_workspaces"))[0].body;
+ existing.waterLogs.push({profileId:"p",amountMl:250});
+ await assert.rejects(db.query("update wellness_workspaces set body=$1",[existing]),/Minor tracking/);
+ await as(b);
+ await assert.rejects(rows("select shared_wellness()"),/permission denied/);
+ const c=crypto.randomUUID();
+ await db.exec("reset role");
+ await db.query("insert into auth.users(id) values ($1)",[c]);
+ await as(c);
+ const adult=syntheticWorkspace(c,"private");
+ const create = () => db.query("insert into wellness_workspaces(owner_id,body) values ($1,$2)",[c,adult]);
+ adult.profiles[0].dateOfBirth="2020-01-01";
+ await assert.rejects(create(),/Minor profile/);
+ adult.profiles[0].dateOfBirth="1990-01-01";
+ await create();
+ const save = () => db.query("update wellness_workspaces set body=$1 where owner_id=$2",[adult,c]);
+ adult.waterLogs[0].amountMl=250;
+ await save();
+ adult.caregivers.push({recipientId:b,status:"active"});
+ await assert.rejects(save(),/Sharing is paused/);
+ adult.caregivers=[];
+ adult.profiles.push({...adult.profiles[0],id:"other"});
+ await assert.rejects(save(),/family profiles/);
+ await as(a);
+ assert.equal((await rows("select owner_id from wellness_workspaces")).length,1);
+ console.log("Private release verified: adult write, restricted invitations, family, minor and cross-account policies");
+
 } catch(e) { console.error(e.message,e.position,e.detail);process.exitCode=1; }
 finally {await db.close()}

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { PasswordInput } from "@/components/ui/password-input";
 import Link from "next/link";
 import { Info, CheckCircle2 } from "lucide-react";
 import { BrandLogo } from "@/components/shared/brand-logo";
@@ -22,6 +23,7 @@ export default function RegisterPage() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+    if (!fullName.trim()) return setError("Enter your preferred name.");
     if (!consent) {
       setError("Please review and accept privacy consent before registering.");
       return;
@@ -51,13 +53,13 @@ export default function RegisterPage() {
         },
       });
       if (signUpError) {
-        setError(signUpError.message);
+        setError(signUpError.status === 429 ? "Too many requests. Please try again later." : "Unable to create an account. Check your email and password or try signing in.");
         return;
       }
       if (data.session) return window.location.replace("/onboarding");
       setSuccess(true);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Registration failed.");
+    } catch {
+      setError("Unable to complete this request. Check your connection and try again.");
     } finally {
       setLoading(false);
     }
@@ -147,9 +149,8 @@ export default function RegisterPage() {
                 </div>
                 <div>
                   <Label htmlFor="reg-password">Password (min. 8 characters)</Label>
-                  <Input
+                  <PasswordInput
                     id="reg-password"
-                    type="password"
                     autoComplete="new-password"
                     minLength={8}
                     required
@@ -166,7 +167,7 @@ export default function RegisterPage() {
                     className="mt-0.5 h-4 w-4 accent-[#0891b2]"
                   />
                   <span>
-                    I understand AQUENTYRA is a wellness tracker (not medical advice) and I consent to storing my account and optional wellness logs securely. I can export or delete my data anytime.
+                    I am at least 18 and consent to storing my account and the wellness records I choose to enter. I can export my records or request deletion.
                   </span>
                 </label>
                 <Button type="submit" className="w-full" disabled={loading}>
